@@ -52,7 +52,7 @@ jobs:
           test -S "/run/user/$(id -u)/bus"
           uv run --locked playwright install --with-deps chromium
           uv run --locked python server_tests/prepare_visual_components.py --components ketcher
-          uv run --locked pytest -x -q server_tests/test_protac_pk_browser.py
+          uv run --locked python -m pytest -x -q server_tests/test_protac_pk_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
