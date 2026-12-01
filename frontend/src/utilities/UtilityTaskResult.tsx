@@ -45,7 +45,13 @@ export function UtilityTaskResult({
         <h2 ref={headingRef} tabIndex={-1}>
           {zh ? "结果" : "Results"}
         </h2>
-        <span role="status">{translator(language)(job.status)}</span>
+        <span
+          className="utility-result-status"
+          data-status={job.status}
+          role="status"
+        >
+          {translator(language)(job.status)}
+        </span>
         <div className="utility-result-actions">
           <a href={"/#task=" + encodeURIComponent(job.id)}>
             {zh ? "任务详情与下载" : "Task details & downloads"}

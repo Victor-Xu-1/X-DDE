@@ -1,19 +1,19 @@
 .utility-input-page,
 .utility-result-page {
   min-width: 0;
-  margin: 6px 0 10px;
-  padding: 12px;
+  width: min(100%, var(--utility-page-width, 1080px));
+  margin: 0 auto 10px;
+  padding: 0 12px 12px;
 }
 
 .utility-input-page {
-  width: min(100%, 960px);
-  margin-inline: auto;
+  padding-block-start: 6px;
 }
 
 .utility-source-pane {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .utility-result-page {
@@ -25,7 +25,9 @@
   flex-wrap: wrap;
   gap: 6px 10px;
   margin: 0;
-  padding: 8px 0 0;
+  padding: 10px 0 0;
+  border-top: 0;
+  background: transparent;
 }
 
 .utility-run-controls:has(.questionnaire-actions) {
@@ -33,8 +35,8 @@
 }
 
 .utility-run-controls .questionnaire-actions > .primary-button {
-  min-height: 34px;
-  padding: 6px 10px;
+  min-height: 42px;
+  padding: 8px 16px;
   white-space: normal;
 }
 
@@ -43,11 +45,14 @@
 }
 
 .utility-source-pane > h2,
-.molecular-utility .utility-task-result > header h2,
 .utility-task-form > h2 {
   margin: 0;
   font-size: 15px;
   line-height: 1.4;
+}
+
+.molecular-utility .utility-task-result > header h2 {
+  font-size: 19px;
 }
 
 .utility-image-sources {
@@ -60,16 +65,26 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 146px;
-  padding: 9px;
-  border: 1px dashed var(--line);
-  border-radius: 8px;
-  background: var(--surface-soft, var(--surface));
+  min-height: 126px;
+  padding: 12px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 12px;
+  background:
+    radial-gradient(
+        color-mix(in srgb, var(--accent) 11%, transparent) 1px,
+        transparent 1px
+      )
+      center / 14px 14px,
+    var(--surface-soft, var(--surface));
 }
 
 .utility-image-pad:focus-visible,
 .utility-image-pad:focus-within {
   border-color: var(--accent);
+}
+
+.utility-image-pad:has(.utility-image-pad-preview img) {
+  background: var(--surface);
 }
 
 .utility-image-pad-preview {
@@ -86,7 +101,19 @@
 }
 
 .utility-image-pad-preview > .anticon {
-  font-size: 21px;
+  display: inline-grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 15px;
+}
+.utility-image-pad-preview > strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .utility-image-pad-preview > img {
@@ -128,7 +155,7 @@
 }
 
 .utility-task-form > h2 {
-  padding-block-start: 9px;
+  padding-block-start: 12px;
   border-block-start: 1px solid var(--line);
 }
 
@@ -160,7 +187,7 @@
   }
 
   .utility-task-result .utility-result-actions .secondary-button {
-    min-height: 28px;
+    min-height: 36px;
     padding: 3px 7px;
     font-size: inherit;
   }
