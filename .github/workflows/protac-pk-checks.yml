@@ -7,6 +7,7 @@ on:
       - "scripts/provision-protac-pk.py"
       - "tests/test_protac_pk.py"
       - "server_tests/test_protac_pk_native.py"
+      - "server_tests/test_protac_pk_browser.py"
       - ".github/workflows/protac-pk-checks.yml"
   pull_request:
     paths: *pk_paths
@@ -26,7 +27,7 @@ jobs:
           node-version: "22"
       - uses: astral-sh/setup-uv@v6
       - run: npm ci --prefix frontend && npm run build --prefix frontend
-      - run: uv sync --locked --group dev
+      - run: uv sync --locked --group dev --group browser
       - name: Test the changed molecular contracts and catalogue
         run: |
           uv run --locked python scripts/generate-capability-catalog.py --check
@@ -41,3 +42,19 @@ jobs:
           uv pip install --python "$WB_PROTAC_PK_HOME/venv/bin/python" 'numpy==1.26.4' 'rdkit==2025.9.5' 'catboost==1.2.8' 'dgl==1.1.3' 'dgllife==0.3.2'
           uv run --locked python scripts/provision-protac-pk.py "$WB_PROTAC_PK_HOME"
           uv run --locked pytest -q server_tests/test_protac_pk_native.py
+      - name: Verify the desktop workflow through the real task queue
+        env:
+          WB_PROTAC_PK_HOME: ${{ runner.temp }}/protac-pk
+          WB_STATE_DIR: ${{ runner.temp }}/protac-pk-browser-state
+        run: |
+          sudo loginctl enable-linger "$(id -un)"
+          sudo systemctl start "user@$(id -u).service"
+          test -S "/run/user/$(id -u)/bus"
+          uv run --locked playwright install --with-deps chromium
+          uv run --locked python server_tests/prepare_visual_components.py --components ketcher
+          uv run --locked pytest -x -q server_tests/test_protac_pk_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: protac-pk-desktop
+          path: outputs/protac-pk-browser

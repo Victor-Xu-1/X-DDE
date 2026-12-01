@@ -1,10 +1,10 @@
-import { useLayoutEffect, useState } from "react";
+import { useContext, useLayoutEffect, useState } from "react";
 import { admetLimits } from "../admet/generated";
 import { ReferencePicker } from "../diffsbdd/ReferencePicker";
 import { useExampleTask } from "../examples/context";
 import { Questionnaire } from "../guided/Questionnaire";
 import { useInputTaskSubmit } from "../guided/useInputTaskSubmit";
-import { useTaskReadiness } from "../guided/useTaskReadiness";
+import { TaskPresentationContext } from "../guided/TaskPresentation";
 import { AssetPicker } from "../operations/AssetPicker";
 import type { MoleculeRef } from "../research/types";
 import { useSdfAsset } from "../research/useSdfAsset";
@@ -13,6 +13,7 @@ import {
   UtilityFormImage,
   type UtilityImageValue,
 } from "../utilities/UtilityImageInput";
+import { useBackendRuntime } from "../utilities/backend-runtime";
 
 type Props = { language: Language; onCreated(job: Job): void };
 
@@ -31,7 +32,17 @@ function PkInputs({
 }: Props & { image: UtilityImageValue | null }) {
   const zh = language === "zh";
   const run = useInputTaskSubmit(onCreated);
-  const availability = useTaskReadiness("protac.pk");
+  const presentation = useContext(TaskPresentationContext);
+  const runtime = useBackendRuntime(
+    presentation?.active !== false,
+    "protac.pk",
+  );
+  const engine = runtime.catalogue?.engines.find(
+    ({ id }) => id === "protac_pk",
+  );
+  const ready = runtime.readError
+    ? false
+    : engine && engine.ready && engine.enabled;
   const preset = useExampleTask("protac_pk_predict");
   const library = useSdfAsset(language, admetLimits.maxInputBytes);
   const [kind, setKind] = useState<"molecule" | "library">("molecule");
@@ -55,14 +66,10 @@ function PkInputs({
     <Questionnaire
       language={language}
       inputKey={JSON.stringify({ selected, file, name })}
-      ready={availability.ready}
-      onCheckEnvironment={availability.recheck}
+      ready={ready}
+      onCheckEnvironment={runtime.retry}
       busy={run.busy || (kind === "library" && library.loading)}
-      error={
-        run.error ||
-        availability.error ||
-        (kind === "library" ? library.error : "")
-      }
+      error={run.error || (kind === "library" ? library.error : "")}
       unavailable={
         zh
           ? "请先配置并开启 EGFR-PROPK 后端。"
