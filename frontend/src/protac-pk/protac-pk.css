@@ -45,4 +45,7 @@
   .protac-pk-workspace {
     grid-template-columns: minmax(0, 1fr);
   }
+  .protac-pk-readout {
+    grid-row: 1;
+  }
 }

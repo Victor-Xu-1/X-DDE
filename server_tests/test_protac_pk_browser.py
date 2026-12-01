@@ -62,7 +62,9 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
         )
         result = page.get_by_role("region", name="小鼠药代结果" if zh else "Mouse PK results")
         expect(result).to_be_visible(timeout=120000)
-        expect(result.locator("tbody tr")).to_have_count(3)
+        rows = result.locator("tbody tr")
+        expect(rows).to_have_count(3)
+        expect(rows.last).to_be_in_viewport()
         expect(result.locator(".molecule-image")).to_have_attribute(
             "data-drawing-state", "ready", timeout=45000
         )
