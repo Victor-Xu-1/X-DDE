@@ -28,11 +28,20 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: npm ci --prefix frontend && npm run build --prefix frontend
       - run: uv sync --locked --group dev --group browser
+      - name: Verify the shared single-page utilities and recognition inputs
+        working-directory: frontend
+        run: >-
+          npx vitest run src/utilities/UtilityWorkspace.test.tsx
+          src/utilities/UtilitySinglePage.test.tsx src/utilities/UtilityTask.test.tsx
+          src/utilities/UtilityImageTask.test.tsx src/utilities/UtilityTaskResult.test.tsx
+          src/utilities/UtilityBrainSubmission.test.tsx src/utilities/ImageRecognition.test.tsx
+          src/utilities/BackendControls.test.tsx src/utilities/ImageMoleculeInput.test.tsx
       - name: Test the changed molecular contracts and catalogue
         run: |
           uv run --locked python scripts/generate-capability-catalog.py --check
           uv run --locked ruff check src/opendde_workbench/protac_pk scripts/provision-protac-pk.py tests/test_protac_pk.py server_tests/test_protac_pk_native.py
           uv run --locked pytest -q tests/test_protac_pk.py tests/test_admet.py tests/test_method_choices.py
+          uv run --locked pytest -q tests/test_molecular_utility_scope.py
       - name: Validate the native inference and original file binding
         env:
           WB_PROTAC_PK_HOME: ${{ runner.temp }}/protac-pk

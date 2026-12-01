@@ -1568,6 +1568,83 @@ UTILITY_RESULT_DESKTOP_FILES = {
     "server_tests/utility_workspace_capture.py",
 }
 UTILITY_RESULT_DESKTOP_DIFF = "5f3c4fe2dad7231d9977d986b87c45745313380a1701b148c1ac2f9781b4bba8"
+# This exact change set has its own native and browser workflow, including the
+# shared utility inputs. Other diffs still take their regular validation paths.
+MOUSE_PK_FILES = {
+    ".github/workflows/molecular-utility-checks.yml",
+    ".github/workflows/protac-pk-checks.yml",
+    "docs/protac-mouse-pk.md",
+    "frontend/src/design/module-theme.ts",
+    "frontend/src/examples/guide-data.json",
+    "frontend/src/operations/OperationResults.tsx",
+    "frontend/src/operations/ToolCenter.tsx",
+    "frontend/src/operations/catalog.ts",
+    "frontend/src/operations/types.ts",
+    "frontend/src/protac-pk/ProtacPkCurve.tsx",
+    "frontend/src/protac-pk/ProtacPkForm.tsx",
+    "frontend/src/protac-pk/ProtacPkResults.tsx",
+    "frontend/src/protac-pk/ProtacPkTable.tsx",
+    "frontend/src/protac-pk/endpoints.ts",
+    "frontend/src/protac-pk/protac-pk.css",
+    "frontend/src/protac-pk/types.ts",
+    "frontend/src/studio/method-choices.ts",
+    "frontend/src/studio/research-modules.ts",
+    "frontend/src/studio/task-kind-rules.ts",
+    "frontend/src/utilities/UtilityTask.tsx",
+    "frontend/src/utilities/UtilityWorkspace.tsx",
+    "frontend/src/utilities/useRecognitionDrawing.ts",
+    "scripts/provision-protac-pk.py",
+    "server_tests/comparison_browser_harness.py",
+    "server_tests/flexible_receptor_browser.py",
+    "server_tests/reviewed_batch_preview.py",
+    "server_tests/reviewed_retrieval_preview.py",
+    "server_tests/test_defined_region_browser.py",
+    "server_tests/test_fep_questionnaire_browser.py",
+    "server_tests/test_protac_pk_browser.py",
+    "server_tests/test_protac_pk_native.py",
+    "server_tests/test_reviewed_example_previews_browser.py",
+    "server_tests/test_task_actions_browser.py",
+    "server_tests/test_task_entry_route_browser.py",
+    "src/opendde_workbench/admet/bindings.py",
+    "src/opendde_workbench/admet/contract.py",
+    "src/opendde_workbench/admet/native_inputs.py",
+    "src/opendde_workbench/api.py",
+    "src/opendde_workbench/assets.py",
+    "src/opendde_workbench/backend_router.py",
+    "src/opendde_workbench/capabilities/contract.py",
+    "src/opendde_workbench/capabilities/definitions.py",
+    "src/opendde_workbench/capabilities/modalities.py",
+    "src/opendde_workbench/capabilities/runtime.py",
+    "src/opendde_workbench/engine_registry.py",
+    "src/opendde_workbench/examples/catalogue.json",
+    "src/opendde_workbench/examples/preparation.py",
+    "src/opendde_workbench/examples/stat6/catalogue-profiles.json",
+    "src/opendde_workbench/examples/stat6/guidance.py",
+    "src/opendde_workbench/examples/stat6/task_requests.py",
+    "src/opendde_workbench/execution_environment.py",
+    "src/opendde_workbench/operation_routes.py",
+    "src/opendde_workbench/protac_pk/__init__.py",
+    "src/opendde_workbench/protac_pk/backend.py",
+    "src/opendde_workbench/protac_pk/bindings.py",
+    "src/opendde_workbench/protac_pk/contract.py",
+    "src/opendde_workbench/protac_pk/features.py",
+    "src/opendde_workbench/protac_pk/inputs.py",
+    "src/opendde_workbench/protac_pk/materials.py",
+    "src/opendde_workbench/protac_pk/model.py",
+    "src/opendde_workbench/protac_pk/model_lock.py",
+    "src/opendde_workbench/protac_pk/pk_export.py",
+    "src/opendde_workbench/protac_pk/result.py",
+    "src/opendde_workbench/protac_pk/runner.py",
+    "src/opendde_workbench/requests.py",
+    "src/opendde_workbench/settings.py",
+    "src/opendde_workbench/task_io.py",
+    "tests/test_molecular_utility_scope.py",
+    "tests/test_protac_pk.py",
+    "tests/test_stat6_predicted_references.py",
+    "tests/test_structure_comparison_layout_scope.py",
+    "tests/test_study_module_revisions.py",
+}
+MOUSE_PK_DIFF = "5fdb3cb1758cc344a3a194817a2a6804c8976448cea6804659e5d5915a833717"
 RESULT_HANDOFF_DESKTOP_FILES = {
     "frontend/src/App.tsx",
     "frontend/src/App.test.tsx",
@@ -2001,6 +2078,10 @@ def main():
         UTILITY_RESULT_DESKTOP_FILES, UTILITY_RESULT_DESKTOP_DIFF,
         scope_pin="UTILITY_RESULT_DESKTOP_DIFF",
     )
+    mouse_pk = reviewed_selected(
+        set(changed), os.environ.get("GITHUB_EVENT_NAME"), base,
+        MOUSE_PK_FILES, MOUSE_PK_DIFF, scope_pin="MOUSE_PK_DIFF",
+    )
     runtime_entry = reviewed_selected(
         set(changed), os.environ.get("GITHUB_EVENT_NAME"), base,
         RUNTIME_ENTRY_FILES, RUNTIME_ENTRY_DIFF, scope_pin="RUNTIME_ENTRY_DIFF",
@@ -2104,6 +2185,7 @@ def main():
         output.write("desktop_structure_focus_only=" + str(desktop_structure_focus).lower() + "\n")
         output.write("runtime_entry_only=" + str(runtime_entry).lower() + "\n")
         output.write("utility_result_desktop_only=" + str(utility_result_desktop).lower() + "\n")
+        output.write("mouse_pk_only=" + str(mouse_pk).lower() + "\n")
         output.write("proximity_desktop_only=" + str(proximity_desktop).lower() + "\n")
         output.write("simulation_desktop_only=" + str(simulation_desktop).lower() + "\n")
         output.write("candidate_desktop_only=" + str(candidate_desktop).lower() + "\n")
@@ -2167,7 +2249,7 @@ def main():
             for path in set(changed) & RESULT_HEADER_BLOBS.keys()
         })
         utility = (
-            recognition_entry or recognition_power or recognition_access
+            mouse_pk or recognition_entry or recognition_power or recognition_access
             or potential_display or navigation
             or runtime or layout
             or native_state or compact_example or mobile_header or desktop_header
