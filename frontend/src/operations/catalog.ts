@@ -466,6 +466,18 @@ export const tools = [
     modality_role: "research_object",
   },
   {
+    id: "protac.pk",
+    group: "evaluate",
+    label: ["小鼠药代动力学", "Mouse pharmacokinetics"],
+    note: [
+      "评估 PROTAC 小鼠静脉清除率、稳态分布容积及口服终末半衰期。",
+      "Assess mouse IV clearance, volume of distribution and oral terminal half-life.",
+    ],
+    source: "EGFR-PROPK",
+    modalities: ["chemical", "small_molecule"],
+    modality_role: "research_object",
+  },
+  {
     id: "admet.brain",
     group: "evaluate",
     label: ["透脑评估", "Brain penetration"],

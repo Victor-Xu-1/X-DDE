@@ -281,6 +281,12 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
 
                 assets.validate_bindings(value)
                 validate(value, readiness["engine"].get("backends", {}).get("sapiens", {}))
+            elif value.operation == "protac_pk_predict":
+                assets.validate_bindings(value)
+                if not readiness["engine"].get("backends", {}).get("protac_pk", {}).get("ready"):
+                    raise ValueError(
+                        "Configure the EGFR-PROPK runtime before submitting this task."
+                    )
             elif value.operation == "admet_predict":
                 from .admet.runtime import validate
 
@@ -362,6 +368,13 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
                     "SELECT 1 FROM projects WHERE id=?", (str(value.project_id),)
                 ).fetchone():
                     raise HTTPException(422, "Selected project does not exist.")
+        controls = app.state.runtime_controls
+        if (
+            value.operation == "protac_pk_predict"
+            and controls is not None
+            and "protac_pk" not in controls.enabled
+        ):
+            raise HTTPException(409, "Enable EGFR-PROPK in Backend controls before submitting.")
 
     async def enqueue(value: TaskRequest, key: UUID, parent: str | None = None):
         try:

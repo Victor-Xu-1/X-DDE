@@ -193,6 +193,15 @@ def prepare_example(capability_id, scientific, cache, *, records=None):
         experimental, asset = prepare_experimental(scientific, cache, objects["egfr_library"])
         data_assets["experimental_observations"] = asset
     request = ExamplePins(scientific.store, cache.parent).request(capability_id)
+    if capability_id == "protac.pk" and request is None:
+        from ..protac_pk.contract import ProtacPkTask
+        from .stat6.catalogue import FILES as STUDY_FILES
+        from .stat6.catalogue import verified_input
+
+        file = STUDY_FILES["study_protac"]
+        register("study_protac", file.name, "ligand", verified_input(file.key), file.url)
+        source = objects["study_protac"].reference
+        request = ProtacPkTask(molecule=source, scientific_inputs=[source]).model_dump(mode="json")
     if capability_id == "admet.brain" and request is None:
         from ..admet.contract import AdmetTask
 

@@ -501,6 +501,17 @@
       "id": "tyk2-free-energy"
     },
     {
+      "id": "stat6-mouse-pk",
+      "revision": 1,
+      "label": ["STAT6 · PROTAC 小鼠药代", "STAT6 · PROTAC mouse PK"],
+      "description": [
+        "加载固定 STAT6 PROTAC 输入。该结构用于演示提交，尚缺该化学系列的小鼠 PK 验证。",
+        "Load the fixed STAT6 PROTAC as a submission example. Mouse PK for this chemical series remains unvalidated."
+      ],
+      "files": [],
+      "sources": ["https://doi.org/10.1038/s42004-026-01938-3"]
+    },
+    {
       "id": "stat6-mol1-study",
       "revision": 1,
       "label": ["STAT6 · Mol-1 结构研究", "STAT6 · Mol-1 structure study"],
@@ -521,6 +532,12 @@
       "capability_id": "antibody.humanize",
       "revision": 1,
       "pinned_run_required": true
+    },
+    "protac.pk": {
+      "case_id": "stat6-mouse-pk",
+      "capability_id": "protac.pk",
+      "revision": 1,
+      "pinned_run_required": false
     },
     "admet.brain": {
       "case_id": "abl-inhibitors",

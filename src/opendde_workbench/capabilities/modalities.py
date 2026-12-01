@@ -134,6 +134,7 @@ _MEMBERSHIP = {
     "posebusters.check": _SMALL,
     "admet.predict": _SMALL,
     "admet.brain": _SMALL,
+    "protac.pk": _SMALL,
     "antibody.number": ("biologic", "antibody", "protein"),
     "antibody.humanize": _ANTIBODY,
     "pose_exploration": _CONTEXT,

@@ -5,6 +5,8 @@ import { PropertyResults } from "./PropertyResults";
 import { PreparedInputResults } from "./PreparedInputResults";
 import { QualityResults } from "../quality/QualityResults";
 import { AdmetResults } from "../admet/AdmetResults";
+import { ProtacPkResults } from "../protac-pk/ProtacPkResults";
+import type { ProtacPkResult } from "../protac-pk/types";
 import { HumanizationResults } from "../humanization/HumanizationResults";
 import type { HumanizationResult } from "../humanization/types";
 import type { AdmetResult } from "../admet/types";
@@ -80,6 +82,7 @@ export function OperationResults({
     ...nativeOperations,
     "antibody_humanize",
     "admet_predict",
+    "protac_pk_predict",
     "pose_quality",
     "pose_cluster",
     "antibody_number",
@@ -187,6 +190,14 @@ export function OperationResults({
           language={language}
           onDraft={onDraft}
           onCreated={onCreated}
+        />
+      )}
+      {job.request.operation === "protac_pk_predict" && (
+        <ProtacPkResults
+          key={job.id}
+          job={job}
+          result={data as unknown as ProtacPkResult}
+          language={language}
         />
       )}
       {job.request.operation === "admet_predict" && (

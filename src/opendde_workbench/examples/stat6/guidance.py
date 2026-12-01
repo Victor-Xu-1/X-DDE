@@ -304,6 +304,15 @@ def steps(capability):
                 "identities, selection reasons and downloadable structures.",
             ),
         ]
+    if capability == "protac.pk":
+        return [
+            (
+                "核对固定 STAT6 PROTAC，开启 EGFR-PROPK 后运行。结果仅演示流程，"
+                "这组分子的小鼠药代外推有待验证。",
+                "Check the supplied STAT6 PROTAC, enable EGFR-PROPK and run. "
+                "The workflow example does not validate mouse PK transfer to this series.",
+            )
+        ]
     if capability == "admet.brain":
         return [
             (

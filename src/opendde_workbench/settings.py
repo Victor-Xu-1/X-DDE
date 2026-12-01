@@ -49,6 +49,7 @@ class Settings:
     opendde_pids: int = 256
     dataset_file_bytes: int = 50 * 1024**3
     dataset_quota_bytes: int = 200 * 1024**3
+    protac_pk_home: Path | None = None
 
     @classmethod
     def from_env(cls):
@@ -61,6 +62,8 @@ class Settings:
             return Path(os.environ.get(key, default)).expanduser().absolute()
 
         state = path("WB_STATE_DIR", str(home() / "state"))
+        pk_runtime = home() / "runtimes/protac-pk"
+        pk_override = os.environ.get("WB_PROTAC_PK_HOME")
         deployment = read_json(state / "deployment.json")
         root = Path(deployment["root"]) if deployment else None
         installed = read_json(root / "installed.json") if root else {}
@@ -125,6 +128,9 @@ class Settings:
             diffsbdd_manifest_sha256=os.environ.get("WB_DIFFSBDD_MANIFEST_SHA256")
             or diff.get("manifest_sha256"),
             state_dir=state,
+            protac_pk_home=Path(pk_override or pk_runtime).expanduser().resolve()
+            if pk_override or pk_runtime.is_dir()
+            else None,
             image_file=path(
                 "WB_IMAGE_FILE",
                 str(references / "image") if deployment else "/opt/opendde/image-reference.txt",

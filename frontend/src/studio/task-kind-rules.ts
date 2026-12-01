@@ -181,6 +181,12 @@ export const taskKindRules = [
     value: null,
   },
   {
+    id: "protac.pk",
+    operation: "protac_pk_predict",
+    field: null,
+    value: null,
+  },
+  {
     id: "admet.brain",
     operation: "admet_predict",
     field: "focus",

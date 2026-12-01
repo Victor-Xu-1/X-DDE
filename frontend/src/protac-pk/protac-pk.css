@@ -1,0 +1,60 @@
+.protac-pk-result,
+.protac-pk-readout {
+  min-width: 0;
+}
+.protac-pk-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+}
+.protac-pk-toolbar label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+.protac-pk-toolbar select {
+  max-width: min(100%, 20rem);
+}
+.protac-pk-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.utility-result-page .protac-pk-workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+.protac-pk-result {
+  container-type: inline-size;
+}
+.protac-pk-readout:only-child {
+  grid-column: 1 / -1;
+}
+.protac-pk-readout small {
+  display: block;
+  font-weight: normal;
+}
+.protac-pk-readout p {
+  margin-block: 0.5rem;
+}
+.pk-table-group th {
+  background: var(--surface-muted, #f2f4f8);
+}
+.protac-pk-curve-empty {
+  padding-block: 0.75rem;
+}
+.protac-pk-result .table-scroll {
+  overflow-x: auto;
+}
+@container (max-width: 38rem) {
+  .protac-pk-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .protac-pk-readout {
+    grid-row: 1;
+  }
+}

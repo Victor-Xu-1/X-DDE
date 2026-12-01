@@ -8,8 +8,6 @@ from sdf_io import read_records, split_records
 
 
 def inputs(request, bindings, directory):
-    from rdkit import Chem
-
     source = request.get("molecule") or request["library"]
     path = directory / bindings[str(source["asset_id"])].removeprefix("/job/")
     if (
@@ -18,10 +16,10 @@ def inputs(request, bindings, directory):
         or path.stat().st_size > MAX_INPUT_BYTES
         or not path.resolve().is_relative_to((directory / "assets").resolve())
     ):
-        raise ValueError("ADMET input escapes its exact bounded snapshot.")
+        raise ValueError("molecular input escapes its exact bounded snapshot.")
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != source["sha256"]:
-        raise ValueError("The selected ADMET input bytes changed.")
+        raise ValueError("The selected molecular input bytes changed.")
     blocks = split_records(raw)
     if request.get("molecule"):
         selected = request["molecule"]["record"]
@@ -34,14 +32,28 @@ def inputs(request, bindings, directory):
                 "Split this SDF into files of at most 50 records, including invalid records."
             )
         indices = list(range(len(blocks)))
-    molecules = {index: read_records(blocks[index] + b"\n$$$$\n")[0] for index in indices}
+    records = (
+        (
+            index,
+            read_records(blocks[index] + b"\n$$$$\n")[0],
+            hashlib.sha256(blocks[index]).hexdigest(),
+            f"Record {index + 1}",
+        )
+        for index in indices
+    )
+    rows, smiles = molecular_rows(records, "invalid_sdf_record")
+    return source, rows, smiles, blocks
+
+
+def molecular_rows(records, invalid_reason):
+    from rdkit import Chem
+
     rows, unique = [], {}
-    for index in indices:
-        mol = molecules[index]
+    for index, mol, digest, label in records:
         row = {
             "record": index,
-            "source_record_sha256": hashlib.sha256(blocks[index]).hexdigest(),
-            "name": f"Record {index + 1}",
+            "source_record_sha256": digest,
+            "name": label,
             "smiles": None,
             "duplicate_of_record": None,
             "status": "failed",
@@ -49,7 +61,7 @@ def inputs(request, bindings, directory):
             "predictions": {},
         }
         if mol is None:
-            row["reason"] = "invalid_sdf_record"
+            row["reason"] = invalid_reason
         elif not 1 <= mol.GetNumHeavyAtoms() <= MAX_HEAVY_ATOMS:
             row["reason"] = "heavy_atom_limit"
         elif len(Chem.GetMolFrags(mol)) != 1:
@@ -66,4 +78,4 @@ def inputs(request, bindings, directory):
                 unique.setdefault(smile, index)
                 row["status"] = "pending"
         rows.append(row)
-    return source, rows, list(unique), blocks
+    return rows, list(unique)

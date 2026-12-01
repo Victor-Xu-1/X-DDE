@@ -228,20 +228,13 @@ def test_late_confirmed_retry_does_not_reclaim_navigation(language, destination)
                     break
                 page.wait_for_timeout(50)
             assert len(held) == len(observed) == 1
+            # Same-document links remain reachable from the address bar while the app
+            # locks its submission controls. Keep the original response held across the route.
             if destination == "other_task":
-                page.get_by_role(
-                    "button", name="返回任务结果" if zh else "Back to task results", exact=True
-                ).click()
-                page.get_by_role("button", name=target["request"]["name"], exact=True).click()
+                page.goto(base + "/#view=results&module=evaluation&task=" + target["id"])
                 expect(page.locator(".detail-panel h2")).to_have_text(target["request"]["name"])
             else:
-                page.get_by_role(
-                    "navigation", name="模块工作区" if zh else "Module workspace"
-                ).get_by_role(
-                    "button",
-                    name="新建任务" if zh else "New task",
-                    exact=True,
-                ).click()
+                page.goto(base + "/#view=new&tool=admet.predict")
                 expect(page.locator(".questionnaire:visible")).to_be_visible()
                 expect(page.locator(".detail-panel")).to_have_count(0)
             chosen_url = page.url

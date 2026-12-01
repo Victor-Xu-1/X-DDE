@@ -102,6 +102,9 @@ def study_task(capability, objects, sequences):
             value["options"] = {"context_chains": ["A"], "alternate": "A", "cpu": 1}
     elif capability == "chemistry.states":
         value.update(molecule=ligand, scientific_inputs=[ligand])
+    elif capability == "protac.pk":
+        protac = ref("study_protac")
+        value.update(molecule=protac, scientific_inputs=[protac])
     elif capability in {"admet.predict", "admet.brain"}:
         value.update(molecule=ligand, scientific_inputs=[ligand])
         if capability == "admet.brain":

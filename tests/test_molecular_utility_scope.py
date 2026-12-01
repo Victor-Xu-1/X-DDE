@@ -179,6 +179,7 @@ def test_refreshed_utility_scope_uses_the_reviewed_main_diff(
         "desktop_structure_focus_only=false\n"
         "runtime_entry_only=false\n"
         "utility_result_desktop_only=false\n"
+        "mouse_pk_only=false\n"
         "proximity_desktop_only=false\nsimulation_desktop_only=false\n"
         "candidate_desktop_only=false\nscreening_desktop_only=false\ndel_desktop_only=false\n"
         "result_theme_only=false\n"

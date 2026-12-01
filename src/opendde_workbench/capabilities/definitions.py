@@ -389,6 +389,20 @@ _HUMANIZATION = (
 )
 _ADMET = (
     CapabilitySpec(
+        id="protac.pk",
+        **modality_metadata("protac.pk"),
+        group="evaluate",
+        environment="protac_pk",
+        operations=("protac_pk_predict",),
+        label=("小鼠药代动力学", "Mouse pharmacokinetics"),
+        note=(
+            "评估 PROTAC 小鼠静脉清除率、稳态分布容积及口服终末半衰期。",
+            "Assess mouse IV clearance, volume of distribution and oral terminal half-life.",
+        ),
+        source="EGFR-PROPK",
+        frontend_form="protac_pk_predict",
+    ),
+    CapabilitySpec(
         id="admet.brain",
         **modality_metadata("admet.brain"),
         group="evaluate",

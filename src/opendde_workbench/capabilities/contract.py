@@ -34,6 +34,7 @@ class CapabilitySpec(BaseModel):
         "anarcii",
         "posebusters",
         "admet",
+        "protac_pk",
         "sapiens",
         "boltz",
         "mol1",

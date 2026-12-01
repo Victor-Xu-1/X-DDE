@@ -20,11 +20,12 @@ DATA24_SHA = "9512b41060d611056cafc13fb49c12a7f3dcfe4c3c0d34581b1412cf9e206d3e"
 CHANGED = {"reinvent.design", "gnina.dock"}
 QUALITY_PREDECESSOR = "49f1a7402ad83cb94feef91988430bf140991e9953e12eb50413c3e1e3a71f4e"
 RGROUP_PREDECESSOR = "3982c2a0e56e6eaf5c3b72f77415ada12c2eb192bdb1ae2871e9c6ddee8e82ea"
+BRAIN_SUCCESSOR = "9341d6904b822dba00359393b42b71f058e2bf3f422853eb8670a5a499a51e9b"
 
 
 def test_only_the_authored_module_identities_advance():
     old = historical_study_catalogue(PREVIOUS)
-    current = bundle_catalogue("stat6")
+    current = historical_study_catalogue(BRAIN_SUCCESSOR)
     assert set(current.modules) - set(old.modules) == {"mol1.predict", "admet.brain"}
     assert set(old.modules) <= set(current.modules)
     for key, previous in old.modules.items():
@@ -58,7 +59,7 @@ def test_only_the_authored_module_identities_advance():
 
 def test_quality_successor_preserves_every_other_authored_module():
     previous = historical_study_catalogue(QUALITY_PREDECESSOR)
-    current = bundle_catalogue("stat6")
+    current = historical_study_catalogue(BRAIN_SUCCESSOR)
     assert set(current.modules) - set(previous.modules) == {"mol1.predict", "admet.brain"}
     assert set(previous.modules) <= set(current.modules)
     for key, module in previous.modules.items():
@@ -76,7 +77,7 @@ def test_quality_successor_preserves_every_other_authored_module():
 
 def test_rgroup_successor_preserves_all_prior_module_identities():
     previous = historical_study_catalogue(RGROUP_PREDECESSOR)
-    current = bundle_catalogue("stat6")
+    current = historical_study_catalogue(BRAIN_SUCCESSOR)
     assert set(current.modules) - set(previous.modules) == {"mol1.predict", "admet.brain"}
     assert set(previous.modules) <= set(current.modules)
     for key, module in previous.modules.items():
@@ -89,11 +90,20 @@ def test_brain_profile_addition_preserves_the_entire_previous_catalogue():
     previous = historical_study_catalogue(
         "6ccbe8ade5537c77e1102cda16f8b2ebdb8a78ed31e9705247113c32f66be857"
     )
-    current = bundle_catalogue("stat6")
+    current = historical_study_catalogue(BRAIN_SUCCESSOR)
     assert set(current.modules) - set(previous.modules) == {"admet.brain"}
     assert {key: current.modules[key] for key in previous.modules} == previous.modules
     assert current.files == previous.files
     assert current.modules["admet.brain"].revision == 3
+
+
+def test_mouse_pk_addition_preserves_the_previous_catalogue():
+    previous = historical_study_catalogue(BRAIN_SUCCESSOR)
+    current = bundle_catalogue("stat6")
+    assert set(current.modules) - set(previous.modules) == {"protac.pk"}
+    assert {key: current.modules[key] for key in previous.modules} == previous.modules
+    assert current.files == previous.files
+    assert current.modules["protac.pk"].revision == 3
 
 
 @pytest.mark.parametrize("mutation", ["revision", "capability_id", "unknown_override"])
