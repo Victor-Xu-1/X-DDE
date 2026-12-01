@@ -1,6 +1,6 @@
 # PROTAC mouse pharmacokinetics
 
-In **Small tools**, open **Mouse pharmacokinetics**. Paste or drop a structure image, enter a molecule through the structure editor, or select an SDF file. A candidate set can contain up to 50 records. Enable EGFR-PROPK and then select **Predict mouse PK**. Results include the submitted 2D structure, the three endpoints and a CSV download. The same task and its history are available in **Properties and safety**.
+In **Small tools**, open **Mouse pharmacokinetics**. Paste or drop a structure image, paste one SMILES, or select SDF or CSV. A candidate set can contain up to 50 compounds. Enable EGFR-PROPK and select **Predict mouse PK**. The results show the submitted 2D structure, IV/PO and microsomal endpoints, an interactive concentration–time tab and CSV export. The same task and its history are available in **Properties and safety**.
 
 The model runs on CPU for the lifetime of a task. The platform starts with the backend disabled. Turning the backend on permits submissions without preloading weights.
 
@@ -13,6 +13,12 @@ The model runs on CPU for the lifetime of a task. The platform starts with the b
 | Terminal half-life | PO, 10 mg/kg | h |
 
 Scores are the outputs of the [published EGFR-PROPK weights](https://github.com/Zhang-Ran-0119/EGFR-PROPK/tree/6940cb90c449e6c6d0678508fc2f228da796e028). The authors did not publish the fitted target scaler. Reference estimates apply the authors' transform with a scale reconstructed from 99 complete public measurements. The download distinguishes the scores and reference estimates. The [study](https://doi.org/10.1038/s42004-026-01938-3) used CD-1 mice and EGFR-targeting PROTACs. Other targets, molecular glues, and other dosing conditions need independent validation. F%, AUC, Cmax, Tmax, and concentration–time curves require separately trained endpoints.
+
+## CSV input and measured concentration–time profiles
+
+Use the downloadable header template. The only required column for structure prediction is `smiles`. Add `compound_id` to distinguish entries that share a structure. Summary columns use the units in their names. HLM and MLM represent percentage remaining at 60 minutes. Enter IV and PO summary data using the labeled 1 mg/kg IV and 10 mg/kg PO regimens.
+
+For each measured curve point add `route`, `dose_mg_kg`, `time_h` and `concentration_ng_ml`. Repeat the same compound ID and SMILES across time points. The accepted routes and doses are `IV,1` and `PO,10`. One series per compound and route can contain up to 200 distinct times. Blank measurements stay blank. Imported measurements are shown separately from model estimates and retain the original CSV identity.
 
 ## Prepare the optional runtime
 

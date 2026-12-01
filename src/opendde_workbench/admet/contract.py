@@ -37,8 +37,6 @@ class MolecularPredictionInput(TaskMetadata):
 
     @model_validator(mode="after")
     def inputs(self):
-        if (self.molecule is None) == (self.library is None):
-            raise ValueError("Choose one exact molecular record or one whole SDF file.")
         if self.constraints or (self.molecule and self.molecule.conformer):
             raise ValueError(
                 "Molecular predictions use chemical graphs, not coordinate constraints."
@@ -57,3 +55,9 @@ class AdmetTask(MolecularPredictionInput):
     name: MolecularTaskName = "Early ADMET predictions"
     options: AdmetOptions = Field(default_factory=AdmetOptions)
     focus: Literal["brain"] | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def one_source(self):
+        if (self.molecule is None) == (self.library is None):
+            raise ValueError("Choose one exact molecular record or one whole SDF file.")
+        return self

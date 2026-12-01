@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from opendde_workbench.capabilities.definitions import CAPABILITIES
 from opendde_workbench.engine_registry import engine_for
 from opendde_workbench.protac_pk.backend import ProtacPkBackend
+from opendde_workbench.protac_pk.materials import read_csv
 from opendde_workbench.protac_pk.model_lock import WEIGHTS, reference_value
 from opendde_workbench.protac_pk.result import PredictionRow
 from opendde_workbench.requests import TASK_ADAPTER, input_identifiers
@@ -54,6 +55,36 @@ def test_mouse_pk_report_verifies_exact_endpoint_coverage_and_calibration():
     for change in ({"F_pct": 20}, {"CL_1_reference_value": 10}, {"CL_1_score": "0.0"}):
         with pytest.raises(ValidationError):
             PredictionRow.model_validate({**row, "predictions": {**predictions, **change}})
+
+
+def test_pasted_smiles_is_a_distinct_snapshot_without_required_assets():
+    task = TASK_ADAPTER.validate_python(
+        {"operation": "protac_pk_predict", "smiles": "  c1ccccc1  "}
+    )
+    assert task.smiles == "c1ccccc1"
+    assert input_identifiers(task) == set()
+    with pytest.raises(ValidationError, match="SMILES"):
+        TASK_ADAPTER.validate_python({"operation": "protac_pk_predict", "smiles": "CC CO"})
+
+
+def test_csv_preserves_summary_values_and_sorted_route_specific_observations():
+    csv = (
+        b"compound_id,SMILES,po_f_pct,route,dose_mg_kg,time_h,concentration_ng_ml\n"
+        b"X,c1ccccc1,5,PO,10,4,1\n"
+        b"X,c1ccccc1,,IV,1,0.25,18\n"
+        b"X,c1ccccc1,,PO,10,1,7\n"
+    )
+    (record,) = read_csv(csv)
+    assert record.observations == {"po_f_pct": 5}
+    assert record.curves == {"IV": [(0.25, 18)], "PO": [(1, 7), (4, 1)]}
+    for changed in (
+        csv.replace(b"PO,10", b"PO,1"),
+        csv.replace(b",4,1", b",1,1"),
+        csv.replace(b",4,1", b",4,NaN"),
+        csv.replace(b"X,c1ccccc1,,", b"X,C1CCCCC1,,", 1),
+    ):
+        with pytest.raises(ValueError, match="CSV row"):
+            read_csv(changed)
 
 
 def test_unconfigured_runtime_does_not_load_a_model(settings, monkeypatch):

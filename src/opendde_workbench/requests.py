@@ -196,7 +196,7 @@ def input_identifiers(request: TaskRequest) -> set[str]:
     if isinstance(request, HumanizationTask):
         return {str(request.sequences.asset_id)}
     if isinstance(request, MolecularPredictionInput):
-        return {str(request.source.asset_id)}
+        return {str(request.source.asset_id)} if request.source is not None else set()
     if isinstance(request, ReferenceImportTask):
         return {str(ref.asset_id) for ref in request.scientific_inputs}
     if isinstance(request, (StructurePrepareTask, SurfaceExposureTask, ChannelTask)):

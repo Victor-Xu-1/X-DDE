@@ -40,35 +40,22 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
         page.screenshot(path=evidence / f"{language}-{width}-input.png")
         switch.click()
         expect(switch).to_have_attribute("aria-checked", "true", timeout=30000)
-        expect(run).to_be_enabled(timeout=30000)
-        with page.expect_response(
-            lambda response: (
-                response.url.endswith("/api/jobs") and response.request.method == "POST"
-            ),
-            timeout=30000,
-        ) as submitted:
-            run.click()
-        assert submitted.value.ok, submitted.value.text()
-        identifier = submitted.value.json()["id"]
-        deadline = monotonic() + 60
-        while monotonic() < deadline:
-            task = page.request.get(base + f"/api/jobs/{identifier}").json()
-            if task["status"] not in {"queued", "running"}:
-                break
-            sleep(0.25)
-        assert task["status"] == "succeeded", (
-            task.get("error"),
-            page.request.get(base + f"/api/jobs/{identifier}/logs").text(),
-        )
+        identifier = submit_pk(page, base, run)
         result = page.get_by_role("region", name="小鼠药代结果" if zh else "Mouse PK results")
         expect(result).to_be_visible(timeout=120000)
-        rows = result.locator("tbody tr")
-        expect(rows).to_have_count(3)
-        expect(rows.last).to_be_in_viewport()
+        rows = result.locator("tr[data-pk-endpoint]")
+        expect(rows).to_have_count(10)
+        expect(result.locator("[data-model-score]")).to_have_count(3)
+        expect(result.locator('[data-pk-endpoint="iv_cl_l_h_kg"]')).to_be_in_viewport()
         expect(result.locator(".molecule-image")).to_have_attribute(
             "data-drawing-state", "ready", timeout=45000
         )
-        expect(result.get_by_text("F%", exact=False)).to_be_visible()
+        expect(result.locator('[data-pk-endpoint="po_f_pct"]')).to_contain_text("F")
+        result.get_by_role("tab", name="药时曲线" if zh else "Concentration–time").click()
+        expect(
+            result.get_by_text("暂无药时曲线" if zh else "No concentration–time data", exact=True)
+        ).to_be_visible()
+        result.get_by_role("tab", name="药代指标" if zh else "PK endpoints").click()
         download = result.get_by_role("link", name="下载 CSV" if zh else "Download CSV")
         csv = page.request.get(base + download.get_attribute("href"))
         assert csv.ok and "Vss_1_reference_value" in csv.text()
@@ -79,3 +66,84 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
         page.screenshot(path=evidence / f"{language}-{width}-result.png")
         browser.close()
     assert not errors, errors
+
+
+def submit_pk(page, base, run):
+    expect(run).to_be_enabled(timeout=30000)
+    with page.expect_response(
+        lambda response: response.url.endswith("/api/jobs") and response.request.method == "POST",
+        timeout=30000,
+    ) as submitted:
+        run.click()
+    assert submitted.value.ok, submitted.value.text()
+    identifier = submitted.value.json()["id"]
+    deadline = monotonic() + 60
+    while monotonic() < deadline:
+        task = page.request.get(base + f"/api/jobs/{identifier}").json()
+        if task["status"] not in {"queued", "running"}:
+            break
+        sleep(0.25)
+    assert task["status"] == "succeeded", (
+        task.get("error"),
+        page.request.get(base + f"/api/jobs/{identifier}/logs").text(),
+    )
+    return identifier
+
+
+@pytest.mark.parametrize("source", ["smiles", "table"])
+def test_browser_accepts_text_sources_and_displays_uploaded_curves(source):
+    state = Path(os.environ["WB_STATE_DIR"])
+    evidence = Path("outputs/protac-pk-browser")
+    evidence.mkdir(parents=True, exist_ok=True)
+    manifest = Path("src/opendde_workbench/examples/stat6/manifest.json")
+    molecule = next(
+        row
+        for row in json.loads(manifest.read_bytes())["molecules"]
+        if row["name"] == "STAT6-user-PROTAC"
+    )
+    smiles = molecule["canonical_isomeric_smiles"]
+    with platform(state, evidence / f"{source}.log") as base, sync_playwright() as driver:
+        browser = driver.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 1000})
+        page.goto(base + "/#view=utilities")
+        page.get_by_role("button", name="Mouse pharmacokinetics", exact=True).click()
+        page.get_by_role("combobox", name="Input format").select_option(source)
+        if source == "smiles":
+            page.get_by_role("textbox", name="SMILES", exact=True).fill(smiles)
+        else:
+            # Test-only measurements exercise the graph and are never saved as a research example.
+            content = (
+                "compound_id,smiles,po_f_pct,route,dose_mg_kg,time_h,concentration_ng_ml\n"
+                f"CSV integration fixture,{smiles},23,IV,1,0.5,120\n"
+                f"CSV integration fixture,{smiles},,IV,1,3,32\n"
+                f"CSV integration fixture,{smiles},,PO,10,1,27\n"
+                f"CSV integration fixture,{smiles},,PO,10,3,20\n"
+            )
+            page.get_by_label("Upload Molecule and PK CSV").set_input_files(
+                {
+                    "name": "pk-integration-test.csv",
+                    "mimeType": "text/csv",
+                    "buffer": content.encode(),
+                }
+            )
+        switch = page.get_by_role("switch", name="EGFR-PROPK", exact=True)
+        expect(switch).to_be_enabled(timeout=30000)
+        switch.click()
+        identifier = submit_pk(page, base, page.get_by_role("button", name="Predict mouse PK"))
+        report = page.request.get(base + f"/api/jobs/{identifier}/result").json()
+        assert report["rows"][0]["status"] == "predicted"
+        if source == "table":
+            result = page.get_by_role("region", name="Mouse PK results")
+            expect(result.locator('[data-pk-endpoint="po_f_pct"]')).to_contain_text("23")
+            result.get_by_role("tab", name="Concentration–time").click()
+            expect(
+                result.get_by_text("Measured concentration–time curves", exact=True)
+            ).to_be_visible()
+            plot = result.locator(".js-plotly-plot")
+            expect(plot).to_be_visible(timeout=45000)
+            assert plot.evaluate("(node) => node.data.map(s => [s.x, s.y])") == [
+                [[0.5, 3], [120, 32]],
+                [[1, 3], [27, 20]],
+            ]
+            page.screenshot(path=evidence / "csv-interactive-curves.png")
+        browser.close()

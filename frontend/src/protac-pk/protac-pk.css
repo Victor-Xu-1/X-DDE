@@ -38,6 +38,12 @@
 .protac-pk-readout p {
   margin-block: 0.5rem;
 }
+.pk-table-group th {
+  background: var(--surface-muted, #f2f4f8);
+}
+.protac-pk-curve-empty {
+  padding-block: 0.75rem;
+}
 .protac-pk-result .table-scroll {
   overflow-x: auto;
 }

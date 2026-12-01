@@ -8,11 +8,12 @@ from typing import Annotated, Literal
 from pydantic import Field, FiniteFloat, model_validator
 
 from ..admet.manifest import MAX_RECORDS
-from ..admet.serialization import rows_csv
 from ..artifacts import contained
 from ..chemistry.screen_contract import LibraryRef
 from ..chemistry.sdf_io import split_records
 from ..scientific_objects import MoleculeRef, ScientificModel
+from .inputs import snapshot_bytes, text_records
+from .materials import DOSES, MEASUREMENTS
 from .model_lock import (
     CALIBRATION_SHA256,
     CSV_FIELDS,
@@ -22,6 +23,7 @@ from .model_lock import (
     WEIGHTS,
     reference_value,
 )
+from .pk_export import prediction_csv
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
@@ -36,6 +38,7 @@ class PredictionRow(ScientificModel):
     reason: (
         Literal[
             "invalid_sdf_record",
+            "invalid_smiles",
             "heavy_atom_limit",
             "disconnected_components_require_preparation",
             "unsupported_model_representation",
@@ -45,6 +48,11 @@ class PredictionRow(ScientificModel):
     )
     predictions: dict[str, Annotated[FiniteFloat, Field(strict=True)] | None] = Field(
         max_length=len(CSV_FIELDS)
+    )
+
+    observations: dict[str, FiniteFloat] = Field(default_factory=dict, max_length=len(MEASUREMENTS))
+    curves: dict[str, list[tuple[FiniteFloat, FiniteFloat]]] = Field(
+        default_factory=dict, max_length=len(DOSES)
     )
 
     @model_validator(mode="after")
@@ -77,7 +85,7 @@ class ProtacPkResult(ScientificModel):
     schema_version: Literal[1]
     complete: Literal[True]
     # MoleculeRef fills missing record and conformer indices; classify whole files first.
-    source: Annotated[LibraryRef | MoleculeRef, Field(union_mode="left_to_right")]
+    source: Annotated[LibraryRef | MoleculeRef | str, Field(union_mode="left_to_right")]
     model_revision: str
     model_weights: dict[str, Digest]
     runtime_versions: dict[str, str]
@@ -89,7 +97,7 @@ class ProtacPkResult(ScientificModel):
 def validate_result(raw, task, directory):
     report = ProtacPkResult.model_validate(raw)
     if (
-        report.source != task.source
+        report.source != (task.source or task.smiles)
         or report.model_revision != MODEL_REVISION
         or report.model_weights != MODEL_FILES
         or report.runtime_versions != VERSIONS
@@ -97,22 +105,40 @@ def validate_result(raw, task, directory):
     ):
         raise ValueError("Mouse PK report provenance does not match the requested calculation.")
     bindings = json.loads((directory / "bindings.json").read_bytes())
-    relative = bindings[str(task.source.asset_id)].removeprefix("/job/assets/")
-    source = contained(directory / "assets", relative).read_bytes()
-    if sha256(source).hexdigest() != task.source.sha256:
-        raise ValueError("The original PK input changed.")
-    blocks = split_records(source)
-    indices = [task.molecule.record] if task.molecule else list(range(len(blocks)))
-    if len(indices) != len(report.rows) or max(indices) >= len(blocks):
+    request = task.model_dump(mode="json")
+    records = text_records(request, bindings, directory)
+    if records is not None:
+        expected = [
+            (index, record.digest, record.observations, record.curves)
+            for index, record in enumerate(records)
+        ]
+    else:
+        blocks = split_records(
+            snapshot_bytes(request["molecule"] or request["library"], bindings, directory, ".sdf")
+        )
+        indices = [task.molecule.record] if task.molecule else list(range(len(blocks)))
+        if max(indices) >= len(blocks):
+            raise ValueError("The exact molecular record is missing.")
+        expected = [(index, sha256(blocks[index]).hexdigest(), {}, {}) for index in indices]
+    validate_rows(report.rows, expected)
+    table = contained(directory / "output", "predictions.csv").read_bytes()
+    if table != prediction_csv(raw["rows"]) or sha256(table).hexdigest() != report.csv_sha256:
+        raise ValueError("The downloadable PK table differs from the validated report.")
+
+
+def validate_rows(rows, expected):
+    if len(expected) != len(rows):
         raise ValueError("The mouse PK report changed the number of requested records.")
     seen = {}
-    for index, row in zip(indices, report.rows, strict=True):
-        if row.record != index or row.source_record_sha256 != sha256(blocks[index]).hexdigest():
-            raise ValueError("The mouse PK report changed a source record's identity.")
+    for row, (index, digest, observations, curves) in zip(rows, expected, strict=True):
+        if (row.record, row.source_record_sha256, row.observations, row.curves) != (
+            index,
+            digest,
+            observations,
+            curves,
+        ):
+            raise ValueError("The mouse PK report changed a source record or observation.")
         if row.duplicate_of_record != seen.get(row.smiles):
             raise ValueError("The mouse PK report changed the identity of a duplicate.")
         if row.smiles:
             seen.setdefault(row.smiles, index)
-    table = contained(directory / "output", "predictions.csv").read_bytes()
-    if table != rows_csv(raw["rows"], CSV_FIELDS) or sha256(table).hexdigest() != report.csv_sha256:
-        raise ValueError("The downloadable PK table differs from the validated report.")
