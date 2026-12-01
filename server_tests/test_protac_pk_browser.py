@@ -67,23 +67,29 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
         assert native["source"]["version_id"]
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         page.screenshot(path=evidence / f"{language}-{width}-result.png")
+        if not zh:
+            expect(switch).to_be_enabled(timeout=30000)
+            switch.click()
+            expect(switch).to_have_attribute("aria-checked", "false", timeout=30000)
+            assert post_task(page, base, f"/api/jobs/{identifier}/retry", {}).status == 409
         browser.close()
     assert not errors, errors
 
 
 def assert_api_rejects_disabled_backend(page, base):
-    session = page.request.get(base + "/api/session").json()
     task = {"operation": "protac_pk_predict", "smiles": "CCO"}
-    for path, data in (("/api/jobs", task), ("/api/batches", {"tasks": [task]})):
-        response = page.request.post(
-            base + path,
-            data=data,
-            headers={
-                "Idempotency-Key": str(uuid4()),
-                "X-Workbench-CSRF": session["csrf_token"],
-            },
-        )
-        assert response.status == 409, response.text()
+    for path, data, status in (("/api/jobs", task, 409), ("/api/batches", {"tasks": [task]}, 422)):
+        response = post_task(page, base, path, data)
+        assert response.status == status, response.text()
+
+
+def post_task(page, base, path, data):
+    session = page.request.get(base + "/api/session").json()
+    return page.request.post(
+        base + path,
+        data=data,
+        headers={"Idempotency-Key": str(uuid4()), "X-Workbench-CSRF": session["csrf_token"]},
+    )
 
 
 def submit_pk(page, base, run):
