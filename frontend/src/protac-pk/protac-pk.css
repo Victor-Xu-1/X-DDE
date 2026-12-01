@@ -25,6 +25,9 @@
   gap: 1rem;
   align-items: start;
 }
+.utility-result-page .protac-pk-workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
 .protac-pk-result {
   container-type: inline-size;
 }

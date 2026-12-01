@@ -1,34 +1,22 @@
-.utility-review-workspace:not([hidden]) {
-  display: grid;
+.utility-input-page,
+.utility-result-page {
+  min-width: 0;
   margin: 6px 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--utility-surface-radius, 10px);
-  background: var(--surface);
+  padding: 12px;
 }
 
-.utility-source-pane,
-.utility-result-pane {
-  min-width: 0;
-  min-height: 0;
-  padding: 12px;
+.utility-input-page {
+  width: min(100%, 960px);
+  margin-inline: auto;
 }
 
 .utility-source-pane {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-block-end: 1px solid var(--line);
 }
 
-.utility-result-pane {
-  display: flex;
-  flex-direction: column;
-  min-height: 240px;
-}
-
-.utility-result-scroll {
-  flex: 1;
-  min-height: 0;
+.utility-result-page {
   container: utility-result / inline-size;
 }
 
@@ -55,7 +43,6 @@
 }
 
 .utility-source-pane > h2,
-.utility-result-empty > h2,
 .molecular-utility .utility-task-result > header h2,
 .utility-task-form > h2 {
   margin: 0;
@@ -140,35 +127,21 @@
   display: none;
 }
 
-.utility-result-empty {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-height: 100%;
-}
-
-.utility-result-empty > p {
-  align-self: center;
-  justify-self: center;
-  margin: 8px;
-  color: var(--muted);
-  text-align: center;
-  font-size: 13px;
-}
-
 .utility-task-form > h2 {
   padding-block-start: 9px;
   border-block-start: 1px solid var(--line);
 }
 
-@container utility-result (width < 640px) {
-  .studio-app
-    .utility-task-result
-    .structure-workbench:not([data-workspace-expanded]) {
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-    gap: 10px;
-  }
+.studio-app
+  .utility-result-page
+  .utility-task-result
+  .structure-workbench:not([data-workspace-expanded]) {
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  gap: 10px;
+}
 
+@container utility-result (width < 640px) {
   .utility-task-result > header {
     gap: 4px 8px;
   }
@@ -225,45 +198,8 @@
     scrollbar-gutter: stable;
   }
 
-  .utility-review-workspace:not([hidden]) {
-    block-size: max(380px, calc(100dvh - 172px));
-    grid-template-columns: minmax(258px, 0.82fr) minmax(0, 1.18fr);
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .utility-source-pane,
-  .utility-result-scroll {
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-  }
-
-  .utility-source-pane {
-    border-block-end: 0;
-    border-inline-end: 1px solid var(--line);
-  }
-
-  .utility-image-pad {
-    min-height: clamp(174px, calc(42dvh - 70px), 360px);
-  }
-
   .utility-image-pad:not([data-utility-image-target="molecule"]) {
-    min-height: clamp(106px, calc(22dvh - 26px), 190px);
-  }
-
-  .utility-image-pad .image-molecule-actions > button:has(.image-source-icon) {
-    display: inline-grid;
-    place-items: center;
-    min-width: 32px;
-  }
-
-  .utility-image-pad .image-molecule-actions .image-source-icon {
-    display: inline-flex;
-    font-size: 16px;
-  }
-
-  .utility-image-pad .image-molecule-actions .image-source-label {
-    display: none;
+    min-height: 96px;
   }
 
   .molecular-utility .single-page-preview .molecule-image {
