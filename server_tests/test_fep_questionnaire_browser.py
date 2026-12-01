@@ -156,19 +156,21 @@ def test_native_fep_file_deadline_retry_paging_and_exact_review(tmp_path, langua
         geometry = module.evaluate("""node => {
             const selection = node.querySelector('.simulation-molecular-selection');
             const fieldset = selection.closest('fieldset');
+            const earlier = fieldset.scrollTop;
+            fieldset.scrollTop = 0;
             const content = selection.getBoundingClientRect();
             const actions = node.querySelector('.questionnaire-actions').getBoundingClientRect();
-            const scrollable = /^(auto|scroll)$/.test(getComputedStyle(fieldset).overflowY);
+            const overflow = getComputedStyle(fieldset).overflowY;
+            const scrollable = /^(auto|scroll)$/.test(overflow);
             const clipBottom = fieldset.getBoundingClientRect().top
                 + fieldset.clientTop + fieldset.clientHeight;
-            const clips = content.bottom > clipBottom + 1;
+            const clips = overflow !== 'visible' && content.bottom > clipBottom + 1;
             let reachable = !clips;
             if (clips && scrollable && fieldset.scrollHeight > fieldset.clientHeight) {
-                const earlier = fieldset.scrollTop;
                 fieldset.scrollTop = fieldset.scrollHeight;
                 reachable = selection.getBoundingClientRect().bottom <= clipBottom + 1;
-                fieldset.scrollTop = earlier;
             }
+            fieldset.scrollTop = earlier;
             const visibleBottom = scrollable
                 ? Math.min(content.bottom, clipBottom)
                 : content.bottom;

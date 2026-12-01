@@ -82,11 +82,29 @@ def verify_browser(state, job_id, result, evidence):
                 ):
                     panel.get_by_role("tab", name=name, exact=True).click()
                     expect(panel.get_by_role("table", name=title, exact=True)).to_be_visible()
-                panel.get_by_role(
-                    "tab", name="来源" if zh else "Sources", exact=True
-                ).click()
-                expect(panel.get_by_role("link", name="reference.cif", exact=True)).to_be_visible()
-                expect(panel.get_by_role("link", name="moving.cif", exact=True)).to_be_visible()
+                panel.get_by_role("tab", name="来源" if zh else "Sources", exact=True).click()
+                for title, side in (
+                    ("参照结构" if zh else "Reference structure", "reference"),
+                    ("比较结构" if zh else "Comparison structure", "moving"),
+                ):
+                    source = (
+                        panel.get_by_role("heading", name=title, exact=True)
+                        .locator("..")
+                        .get_by_role(
+                            "button",
+                            name="下载来源结构" if zh else "Download source structure",
+                            exact=True,
+                        )
+                    )
+                    with page.expect_download() as download:
+                        source.click()
+                    downloaded = download.value
+                    artifact = downloaded.suggested_filename
+                    assert artifact.startswith(f"{side}-source.")
+                    assert (
+                        hashlib.sha256(downloaded.path().read_bytes()).hexdigest()
+                        == result["artifact_sha256"][artifact]
+                    )
                 for mode in (
                     "已对齐比较结构" if zh else "Aligned comparison",
                     "已对齐叠合" if zh else "Aligned overlay",
@@ -107,7 +125,7 @@ def verify_browser(state, job_id, result, evidence):
                     )
                 with page.expect_download() as download:
                     panel.get_by_role(
-                        "link", name="完整位移 CSV" if zh else "Full displacement CSV", exact=True
+                        "button", name="完整位移 CSV" if zh else "Full displacement CSV", exact=True
                     ).click()
                 downloaded = evidence / (language + "-downloaded-displacements.csv")
                 download.value.save_as(downloaded)
@@ -120,9 +138,7 @@ def verify_browser(state, job_id, result, evidence):
                     .splitlines()[0]
                     .startswith("role,reference_chain,")
                 )
-                panel.get_by_role(
-                    "tab", name="位移图" if zh else "Plot", exact=True
-                ).click()
+                panel.get_by_role("tab", name="位移图" if zh else "Plot", exact=True).click()
                 plot = panel.get_by_role("tabpanel", name="位移图" if zh else "Plot", exact=True)
                 expect(plot.locator(".research-plot .js-plotly-plot")).to_be_visible(timeout=45000)
                 capture.click()
