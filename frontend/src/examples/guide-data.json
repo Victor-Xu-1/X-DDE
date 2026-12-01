@@ -263,6 +263,30 @@
       "Inspect the pose and pLDDT/ipTM; confidence is not potency."
     ]
   },
+  "protac.pk": {
+    "steps": [
+      [
+        "粘贴或拖入结构截图，也可选择 SDF、CSV 或直接粘贴 SMILES。",
+        "Paste or drop a structure image, choose SDF or CSV, or paste SMILES."
+      ],
+      [
+        "核对分子结构。上传实测曲线时填写给药途径、剂量、时间和浓度。",
+        "Verify the structure. For measured profiles, include route, dose, time and concentration."
+      ],
+      [
+        "开启 EGFR-PROPK 后运行，结果按静脉 1 mg/kg 和口服 10 mg/kg 显示。",
+        "Enable EGFR-PROPK and run. Results show IV 1 mg/kg and PO 10 mg/kg."
+      ],
+      [
+        "查看药代指标、对照实测数据，可下载结果表或导出药时曲线。",
+        "Review the endpoints against measured values, download CSV, or export the time profile."
+      ]
+    ],
+    "interpretation": [
+      "EGFR-PROPK 提供静脉 CL、Vss 和口服终末半衰期的参考值。曲线展示已导入的实测浓度。",
+      "EGFR-PROPK estimates IV CL, IV Vss and oral terminal half-life. Curves show imported measured concentrations."
+    ]
+  },
   "properties": {
     "steps": [
       [
