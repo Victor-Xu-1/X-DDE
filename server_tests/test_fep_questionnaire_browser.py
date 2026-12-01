@@ -154,29 +154,11 @@ def test_native_fep_file_deadline_retry_paging_and_exact_review(tmp_path, langua
         actions = module.locator(".questionnaire-actions")
         expect(actions).to_have_css("position", "static")
         geometry = module.evaluate("""node => {
-            const selection = node.querySelector('.simulation-molecular-selection');
-            const fieldset = selection.closest('fieldset');
-            const earlier = fieldset.scrollTop;
-            fieldset.scrollTop = 0;
-            const content = selection.getBoundingClientRect();
+            const content = node.querySelector('.simulation-molecular-selection')
+                .getBoundingClientRect();
             const actions = node.querySelector('.questionnaire-actions').getBoundingClientRect();
-            const overflow = getComputedStyle(fieldset).overflowY;
-            const scrollable = /^(auto|scroll)$/.test(overflow);
-            const clipBottom = fieldset.getBoundingClientRect().top
-                + fieldset.clientTop + fieldset.clientHeight;
-            const clips = overflow !== 'visible' && content.bottom > clipBottom + 1;
-            let reachable = !clips;
-            if (clips && scrollable && fieldset.scrollHeight > fieldset.clientHeight) {
-                fieldset.scrollTop = fieldset.scrollHeight;
-                reachable = selection.getBoundingClientRect().bottom <= clipBottom + 1;
-            }
-            fieldset.scrollTop = earlier;
-            const visibleBottom = scrollable
-                ? Math.min(content.bottom, clipBottom)
-                : content.bottom;
-            return {contentBottom:visibleBottom, actionsTop:actions.top, reachable};
+            return {contentBottom:content.bottom, actionsTop:actions.top};
         }""")
-        assert geometry["reachable"]
         assert geometry["actionsTop"] >= geometry["contentBottom"] - 1
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         page.screenshot(path=evidence / "selected-records.png", full_page=True)

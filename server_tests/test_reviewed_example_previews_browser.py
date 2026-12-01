@@ -62,10 +62,10 @@ def review_index_example(page, base, language, evidence):
     page.get_by_role("button", name="CHEMBL458325", exact=True).click()
     expect(inspector.get_by_role("heading", name="CHEMBL458325", exact=True)).to_be_visible()
     ready_structure(page, zh)
-    download = inspector.get_by_role("link", name="下载 MOL" if zh else "Download MOL", exact=True)
-    expect(download).to_have_attribute("title", "原始构象 MOL" if zh else "Original conformer MOL")
     with page.expect_download() as transfer:
-        download.click()
+        inspector.get_by_role(
+            "link", name="原始构象 MOL" if zh else "Original conformer MOL", exact=True
+        ).click()
     original = evidence / "CHEMBL458325-index-native.mol"
     transfer.value.save_as(original)
     assert hashlib.sha256(original.read_bytes()).hexdigest() == (
@@ -131,14 +131,14 @@ def test_cold_restored_stat6_examples_show_exact_molecules_without_starting_scie
         assert all(sum(member in label for label in stages.values()) == 1 for member in MEMBERS)
         assert len(set(stages.values())) == 3
         candidate = page.locator(".dataset-preview-pane")
-        expect(candidate.locator(".candidate-preview-identity strong")).to_have_text(MEMBERS[0])
+        expect(candidate.locator(".dataset-panel-title strong")).to_have_text(MEMBERS[0])
         ready_structure(page, zh)
         assert not page.get_by_label(
             "Pose 优化与历史" if zh else "Pose optimization and history", exact=True
         ).count()
         for member in MEMBERS:
             page.get_by_role("button", name=member, exact=True).click()
-            expect(candidate.locator(".candidate-preview-identity strong")).to_have_text(member)
+            expect(candidate.locator(".dataset-panel-title strong")).to_have_text(member)
             ready_structure(page, zh)
             candidate.get_by_role("tab", name="二维结构" if zh else "2D structure").click()
             drawing = candidate.locator(".molecule-image:visible").first

@@ -16,11 +16,10 @@ def review_retrieval_example(page, base, language, evidence):
     assert "CHEMBL517122" in stages["63cdb6e0-a698-4b44-8d1f-127e88782b13"]
     assert "CHEMBL458325" in stages["636bee83-ae2f-4b2e-8f52-36ca6031068c"]
     candidate = page.locator(".dataset-preview-pane")
-    identity = candidate.locator(".candidate-preview-identity strong")
-    expect(identity).to_have_text("CHEMBL517122")
+    expect(candidate.locator(".dataset-panel-title strong")).to_have_text("CHEMBL517122")
     ready_structure(page, zh)
     page.get_by_role("button", name="CHEMBL458325", exact=True).click()
-    expect(identity).to_have_text("CHEMBL458325")
+    expect(candidate.locator(".dataset-panel-title strong")).to_have_text("CHEMBL458325")
     ready_structure(page, zh)
     assert not page.get_by_label(
         "Pose 优化与历史" if zh else "Pose optimization and history", exact=True

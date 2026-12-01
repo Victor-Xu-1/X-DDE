@@ -1594,15 +1594,9 @@ MOUSE_PK_FILES = {
     "frontend/src/utilities/UtilityWorkspace.tsx",
     "frontend/src/utilities/useRecognitionDrawing.ts",
     "scripts/provision-protac-pk.py",
-    "server_tests/comparison_browser_harness.py",
     "server_tests/flexible_receptor_browser.py",
-    "server_tests/reviewed_batch_preview.py",
-    "server_tests/reviewed_retrieval_preview.py",
-    "server_tests/test_defined_region_browser.py",
-    "server_tests/test_fep_questionnaire_browser.py",
     "server_tests/test_protac_pk_browser.py",
     "server_tests/test_protac_pk_native.py",
-    "server_tests/test_reviewed_example_previews_browser.py",
     "server_tests/test_task_actions_browser.py",
     "server_tests/test_task_entry_route_browser.py",
     "src/opendde_workbench/admet/bindings.py",
@@ -1641,10 +1635,9 @@ MOUSE_PK_FILES = {
     "tests/test_molecular_utility_scope.py",
     "tests/test_protac_pk.py",
     "tests/test_stat6_predicted_references.py",
-    "tests/test_structure_comparison_layout_scope.py",
     "tests/test_study_module_revisions.py",
 }
-MOUSE_PK_DIFF = "5fdb3cb1758cc344a3a194817a2a6804c8976448cea6804659e5d5915a833717"
+MOUSE_PK_DIFF = "a9313932b3e943c8031376682ac2787c5ce210af9588a0dc5788940e2fb536b4"
 RESULT_HANDOFF_DESKTOP_FILES = {
     "frontend/src/App.tsx",
     "frontend/src/App.test.tsx",

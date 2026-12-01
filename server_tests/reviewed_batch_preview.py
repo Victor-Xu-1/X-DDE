@@ -20,8 +20,7 @@ def review_batch_example(page, base, language, evidence):
     table = region.get_by_role("table", name="候选分子" if zh else "Candidates")
     expect(table.get_by_role("columnheader", name=re.compile("CNN"))).to_be_visible()
     preview = region.locator(".dataset-preview-pane")
-    identity = preview.locator(".candidate-preview-identity strong")
-    expect(identity).to_have_text("CHEMBL517122")
+    expect(preview.locator(".dataset-panel-title strong")).to_have_text("CHEMBL517122")
     ready_structure(page, zh)
     if page.viewport_size["width"] >= 1000:
         viewport = region.locator(".dataset-candidate-table .research-table-scroll").bounding_box()
@@ -52,7 +51,7 @@ def review_batch_example(page, base, language, evidence):
         ):
             assert float(row[column]) == source[key]
     table.get_by_role("button", name="CHEMBL512894", exact=True).click()
-    expect(identity).to_have_text("CHEMBL512894")
+    expect(preview.locator(".dataset-panel-title strong")).to_have_text("CHEMBL512894")
     ready_structure(page, zh)
     with page.expect_download() as transfer:
         preview.get_by_role(
@@ -75,7 +74,7 @@ def review_batch_example(page, base, language, evidence):
     table.get_by_role("button", name="CNN 评分" if zh else "CNN score", exact=True).click()
     expect(table.get_by_role("row").nth(1)).to_contain_text("CHEMBL512894")
     table.get_by_role("button", name="CHEMBL517122", exact=True).click()
-    expect(identity).to_have_text("CHEMBL517122")
+    expect(preview.locator(".dataset-panel-title strong")).to_have_text("CHEMBL517122")
     ready_structure(page, zh)
     page.screenshot(path=str(evidence / "batch-native-scores-and-pose.png"), full_page=True)
     stages = detail["supporting_stage_names"]
