@@ -47,9 +47,9 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
         expect(rows).to_have_count(10)
         expect(result.locator("[data-model-score]")).to_have_count(3)
         expect(result.locator('[data-pk-endpoint="iv_cl_l_h_kg"]')).to_be_in_viewport()
-        expect(result.locator(".molecule-image")).to_have_attribute(
-            "data-drawing-state", "ready", timeout=45000
-        )
+        drawing = result.locator(".molecule-image")
+        drawing.scroll_into_view_if_needed()
+        expect(drawing).to_have_attribute("data-drawing-state", "ready", timeout=45000)
         expect(result.locator('[data-pk-endpoint="po_f_pct"]')).to_contain_text("F")
         result.get_by_role("tab", name="药时曲线" if zh else "Concentration–time").click()
         expect(
