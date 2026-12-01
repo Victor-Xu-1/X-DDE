@@ -95,3 +95,20 @@ def test_unconfigured_runtime_does_not_load_a_model(settings, monkeypatch):
     backend = ProtacPkBackend(settings)
     with pytest.raises(ValueError, match="Prepare the independent"):
         backend.check()
+
+
+def test_prepared_runtime_is_discovered_at_start_and_can_be_overridden(tmp_path, monkeypatch):
+    from opendde_workbench.settings import Settings
+
+    monkeypatch.setenv("WB_HOME", str(tmp_path))
+    monkeypatch.delenv("WB_STATE_DIR", raising=False)
+    monkeypatch.delenv("WB_PROTAC_PK_HOME", raising=False)
+    assert Settings.from_env().protac_pk_home is None
+
+    runtime = tmp_path / "runtimes/protac-pk"
+    runtime.mkdir(parents=True)
+    assert Settings.from_env().protac_pk_home == runtime.resolve()
+
+    override = tmp_path / "configured-pk"
+    monkeypatch.setenv("WB_PROTAC_PK_HOME", str(override))
+    assert Settings.from_env().protac_pk_home == override.resolve()
