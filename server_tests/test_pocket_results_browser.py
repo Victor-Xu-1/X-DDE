@@ -144,6 +144,12 @@ def test_native_pocket_selection_handoff_and_downloads_stay_exact(language, widt
         viewer.get_by_role(
             "button", name="回到全局" if language == "zh" else "Full structure", exact=True
         ).click()
+        download_menu = viewer.get_by_role(
+            "button",
+            name="结构下载与清晰度" if language == "zh" else "Structure files and resolution",
+        )
+        if download_menu.is_visible():
+            download_menu.click()
         viewer.locator(".viewer-original-downloads > summary").click()
         with page.expect_download() as download:
             viewer.get_by_role(

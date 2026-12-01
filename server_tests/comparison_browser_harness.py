@@ -37,7 +37,9 @@ def verify_browser(state, job_id, result, evidence):
                 )
                 expect(capture).to_be_enabled(timeout=45000)
                 expected = format(result["geometry"]["partner_rmsd_angstrom"], ".3f") + " Å"
-                expect(panel.locator(".comparison-result-metrics")).to_contain_text(expected)
+                expect(
+                    panel.locator(".comparison-summary .spatial-summary-metrics")
+                ).to_contain_text(expected)
                 panel.get_by_role("tab", name="残基表" if zh else "Residues", exact=True).click()
                 table = panel.get_by_role(
                     "table", name="逐残基比较" if zh else "Per-residue comparison", exact=True

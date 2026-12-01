@@ -136,7 +136,7 @@ def test_native_reference_and_manual_regions_save_and_compile_without_running(
         expect(
             form.get_by_role("radio", name="上传新文件" if zh else "Upload a new file", exact=True)
         ).to_be_checked()
-        form.locator('input[type="file"]').set_input_files(LIGAND)
+        form.locator('input[type="file"][accept=".sdf"]').set_input_files(LIGAND)
         form.get_by_role(
             "button", name="使用此参考配体" if zh else "Use this reference ligand", exact=True
         ).click()

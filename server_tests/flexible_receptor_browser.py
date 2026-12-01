@@ -19,7 +19,8 @@ def submit_score(page, base, pair, root, submissions, before):
         for row in page.request.get(base + "/api/runtime-controls").json()["engines"]
     )
     page.get_by_role("button", name="Backend controls", exact=True).click()
-    switch = page.get_by_role("switch", name="GNINA", exact=True)
+    controls = page.get_by_role("region", name="Backends in this module", exact=True)
+    switch = controls.get_by_role("switch", name="GNINA", exact=True)
     expect(switch).to_be_enabled()
     switch.click()
     expect(switch).to_have_attribute("aria-checked", "true")

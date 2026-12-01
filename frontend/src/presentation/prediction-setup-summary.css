@@ -6,7 +6,9 @@
 
 /* The action remains reachable while sequences, calculation details or drafts scroll. */
 @media (min-width: 1080px) and (min-height: 620px) {
-  .prediction-setup-layout:has(.questionnaire > fieldset[aria-labelledby]:not([hidden]))
+  .prediction-setup-layout:has(
+      .questionnaire > fieldset[aria-labelledby]:not([hidden])
+    )
     .prediction-setup {
     padding: 12px;
     border-radius: 12px;
@@ -28,7 +30,6 @@
 
     > .prediction-preview-open {
       flex-shrink: 0;
-      min-height: 36px;
       margin-top: 8px;
     }
 

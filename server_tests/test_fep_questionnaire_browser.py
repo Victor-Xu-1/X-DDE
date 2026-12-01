@@ -154,10 +154,15 @@ def test_native_fep_file_deadline_retry_paging_and_exact_review(tmp_path, langua
         actions = module.locator(".questionnaire-actions")
         expect(actions).to_have_css("position", "static")
         geometry = module.evaluate("""node => {
-            const content = node.querySelector('.simulation-molecular-selection')
-                .getBoundingClientRect();
+            const selection = node.querySelector('.simulation-molecular-selection');
+            const fieldset = selection.closest('fieldset');
+            const content = selection.getBoundingClientRect();
             const actions = node.querySelector('.questionnaire-actions').getBoundingClientRect();
-            return {contentBottom:content.bottom, actionsTop:actions.top};
+            const clips = /auto|scroll|hidden|clip/.test(getComputedStyle(fieldset).overflowY);
+            const visibleBottom = clips
+                ? Math.min(content.bottom, fieldset.getBoundingClientRect().bottom)
+                : content.bottom;
+            return {contentBottom:visibleBottom, actionsTop:actions.top};
         }""")
         assert geometry["actionsTop"] >= geometry["contentBottom"] - 1
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
