@@ -17,11 +17,17 @@ FIXTURE = Path(__file__).parent / "fixtures/stat6-ternary-memory/full-R.sdf"
 
 
 @pytest.mark.skipif(not os.environ.get("WB_PROTAC_PK_HOME"), reason="configure pinned PK runtime")
-def test_native_pk_weights_produce_three_validated_outputs(tmp_path):
+@pytest.mark.parametrize("source_kind", ["molecule", "library"])
+def test_native_pk_weights_produce_three_validated_outputs(tmp_path, source_kind):
     home = Path(os.environ["WB_PROTAC_PK_HOME"])
     original = FIXTURE.read_bytes()
     reference = {"asset_id": str(uuid4()), "sha256": sha256(original).hexdigest()}
-    task = TASK_ADAPTER.validate_python({"operation": "protac_pk_predict", "library": reference})
+    value = {"operation": "protac_pk_predict"}
+    if source_kind == "molecule":
+        reference.update(record=0, version_id=str(uuid4()))
+        value["scientific_inputs"] = [reference]
+    value[source_kind] = reference
+    task = TASK_ADAPTER.validate_python(value)
     (tmp_path / "assets").mkdir()
     (tmp_path / "output").mkdir()
     (tmp_path / "assets/molecule.sdf").write_bytes(original)

@@ -20,7 +20,7 @@ def environment(home: Path):
         "PYTHONUNBUFFERED": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
         "PYTHONNOUSERSITE": "1",
-        "DGL_BACKEND": "pytorch",
+        "DGLBACKEND": "pytorch",
         "DGLDEFAULTDIR": str(home),
         "CUDA_VISIBLE_DEVICES": "",
         "OMP_NUM_THREADS": "1",
