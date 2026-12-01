@@ -9,9 +9,11 @@ from uuid import uuid4
 
 import pytest
 
+from opendde_workbench.models import Job, Status
 from opendde_workbench.protac_pk.backend import RUNNER, environment
 from opendde_workbench.protac_pk.result import validate_result
 from opendde_workbench.requests import TASK_ADAPTER
+from opendde_workbench.task_io import successful
 
 FIXTURE = Path(__file__).parent / "fixtures/stat6-ternary-memory/full-R.sdf"
 
@@ -43,6 +45,8 @@ def test_native_pk_weights_produce_three_validated_outputs(tmp_path, source_kind
     )
     report = json.loads((tmp_path / "output/result.json").read_bytes())
     validate_result(report, task, tmp_path)
+    job = Job(id=str(uuid4()), request=task, status=Status.RUNNING, created_at="2026-12-01")
+    assert successful(job, tmp_path, 0)
     assert len(report["rows"]) == 1
     row = report["rows"][0]
     assert row["status"] == "predicted"

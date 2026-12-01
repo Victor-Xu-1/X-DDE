@@ -75,6 +75,7 @@ class PredictionRow(ScientificModel):
 class ProtacPkResult(ScientificModel):
     operation: Literal["protac_pk_predict"]
     schema_version: Literal[1]
+    complete: Literal[True]
     # MoleculeRef fills missing record and conformer indices; classify whole files first.
     source: Annotated[LibraryRef | MoleculeRef, Field(union_mode="left_to_right")]
     model_revision: str

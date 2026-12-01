@@ -33,6 +33,7 @@ def run(directory, model_root):
     report = {
         "operation": "protac_pk_predict",
         "schema_version": 1,
+        "complete": True,
         "source": source,
         "model_revision": MODEL_REVISION,
         "model_weights": MODEL_FILES,

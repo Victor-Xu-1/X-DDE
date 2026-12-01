@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+from time import monotonic, sleep
 
 import pytest
 from playwright.sync_api import expect, sync_playwright
@@ -49,6 +50,16 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
             run.click()
         assert submitted.value.ok, submitted.value.text()
         identifier = submitted.value.json()["id"]
+        deadline = monotonic() + 60
+        while monotonic() < deadline:
+            task = page.request.get(base + f"/api/jobs/{identifier}").json()
+            if task["status"] not in {"queued", "running"}:
+                break
+            sleep(0.25)
+        assert task["status"] == "succeeded", (
+            task.get("error"),
+            page.request.get(base + f"/api/jobs/{identifier}/logs").text(),
+        )
         result = page.get_by_role("region", name="小鼠药代结果" if zh else "Mouse PK results")
         expect(result).to_be_visible(timeout=120000)
         expect(result.locator("tbody tr")).to_have_count(3)
