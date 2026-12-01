@@ -1555,6 +1555,7 @@ ALIGNED_COMPARISON_FILES = {
 }
 ALIGNED_COMPARISON_DIFF = "30709bb86b677931b8da5c0b16cf5ae6f2d4f166bc75cb947aa3a3e5fef93a63"
 UTILITY_RESULT_DESKTOP_FILES = {
+    ".github/workflows/molecular-utility-checks.yml",
     "docs/frontend-layout.md",
     "frontend/src/utilities/UtilityImageTask.test.tsx",
     "frontend/src/utilities/UtilitySinglePage.test.tsx",
@@ -1566,7 +1567,7 @@ UTILITY_RESULT_DESKTOP_FILES = {
     "server_tests/test_utility_result_desktop.py",
     "server_tests/utility_workspace_capture.py",
 }
-UTILITY_RESULT_DESKTOP_DIFF = "83c10d903304c1f309c177794a833467b22adf23e7b129fdca9de1a30c64b4d8"
+UTILITY_RESULT_DESKTOP_DIFF = "e01103236dd1061fe29d4c958a8ccb509042e0b85682cd9a8ae53ef9466ec2ba"
 RESULT_HANDOFF_DESKTOP_FILES = {
     "frontend/src/App.tsx",
     "frontend/src/App.test.tsx",
