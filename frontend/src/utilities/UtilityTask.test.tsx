@@ -328,6 +328,9 @@ it("retains the submitting form and disables template replacement until acceptan
     finish({ id: "accepted" } as Job);
   });
   expect(accepted).toHaveBeenCalledWith({ id: "accepted" });
+  expect(template).not.toBeVisible();
+  expect(screen.queryByRole("textbox", { name: "Molecule input" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Edit inputs" }));
   expect(template).toBeEnabled();
   expect(screen.getByLabelText("Molecule input")).toHaveValue(
     "submitted molecule",
@@ -352,6 +355,7 @@ it("releases template controls after a rejected submission without discarding in
     "keep this molecule",
   );
   expect(accepted).not.toHaveBeenCalled();
+  expect(screen.queryByRole("region", { name: "Current results" })).toBeNull();
 });
 
 it("does not reset a completed utility while a second explicit submission is pending", async () => {
@@ -360,6 +364,7 @@ it("does not reset a completed utility while a second explicit submission is pen
   render(<UtilityTask tool="properties" language="en" onCreated={accepted} />);
   await user.click(screen.getByRole("button", { name: "Accept task" }));
   expect(accepted).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole("button", { name: "Edit inputs" }));
   let finish!: (job: Job) => void;
   transport.submit.mockReturnValueOnce(
     new Promise<Job>((resolve) => {
@@ -392,6 +397,7 @@ it("ignores an old template response after starting a new manual task", async ()
     "accepted manual input",
   );
   await user.click(screen.getByRole("button", { name: "Accept task" }));
+  await user.click(screen.getByRole("button", { name: "Edit inputs" }));
   await user.click(
     await screen.findByRole("button", { name: "Use this template" }),
   );
