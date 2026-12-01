@@ -141,6 +141,13 @@
   gap: 10px;
 }
 
+.studio-app
+  .utility-result-page
+  .structure-workbench-view
+  :is(.molecular-preview, .molecule-image) {
+  border-radius: var(--utility-surface-radius, 10px);
+}
+
 @container utility-result (width < 640px) {
   .utility-task-result > header {
     gap: 4px 8px;
