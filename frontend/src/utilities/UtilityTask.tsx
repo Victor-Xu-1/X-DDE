@@ -240,13 +240,14 @@ function UtilityTaskSession({
         </section>
         <div ref={setSubmitTarget} className="utility-run-controls" />
       </div>
-      {result && (
-        <div className="utility-result-page" hidden={previewing}>
+      {accepted && (
+        <div className="utility-result-page" hidden={!result || previewing}>
           <UtilityTaskResult
-            accepted={result}
+            key={accepted.id}
+            accepted={accepted}
             jobs={jobs}
             active={active && !previewing}
-            hidden={previewing}
+            hidden={!result || previewing}
             language={language}
             onCreated={onCreated}
             headingRef={resultHeading}

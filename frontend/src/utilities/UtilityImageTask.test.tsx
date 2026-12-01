@@ -304,6 +304,11 @@ it("keeps a follow-up screenshot and its pending submission separate from the pa
   });
   expect(followup).toBeEnabled();
   expect(submit).toHaveBeenCalledOnce();
+  await userEvent.click(screen.getByRole("button", { name: "Edit inputs" }));
+  expect(result).not.toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "View current results" }));
+  expect(result).toBeVisible();
+  expect(followup).toBeEnabled();
   await userEvent.click(followup);
   await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
   expect(screen.getByRole("button", { name: "New task" })).toBeDisabled();

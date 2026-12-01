@@ -165,7 +165,7 @@ it.each([
     await user.click(screen.getByRole("button", { name: "Edit inputs" }));
     expect(alternate).toHaveFocus();
     expect(screen.getByText("Actual input structure")).toBeVisible();
-    expect(output).not.toBeInTheDocument();
+    expect(output).not.toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "View current results" }),
     );
@@ -192,7 +192,7 @@ it("withdraws the result action when the edited inputs no longer match its task"
     screen.getByRole("button", { name: "Calculate properties" }),
   );
   await user.click(screen.getByRole("button", { name: "Edit inputs" }));
-  expect(screen.queryByText("Native computed output")).toBeNull();
+  expect(screen.getByText("Native computed output")).not.toBeVisible();
   expect(
     screen.getByRole("button", { name: "View current results" }),
   ).toBeVisible();
@@ -202,7 +202,7 @@ it("withdraws the result action when the edited inputs no longer match its task"
     }),
   );
   await user.type(screen.getByRole("textbox", { name: "SMILES" }), "c1ccccc1");
-  expect(screen.queryByText("Native computed output")).not.toBeInTheDocument();
+  expect(screen.getByText("Native computed output")).not.toBeVisible();
   expect(
     screen.queryByRole("button", { name: "View current results" }),
   ).toBeNull();
