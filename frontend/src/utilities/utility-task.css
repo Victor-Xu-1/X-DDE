@@ -1,6 +1,7 @@
 .utility-panel:not([hidden]):has(> .molecular-utility) {
   display: flex;
   flex: 1 0 auto;
+  flex-direction: column;
 }
 .molecular-utility,
 .utility-task-form:not([hidden]) {
@@ -35,16 +36,18 @@
   width: 100%;
   max-width: none;
   padding: 8px 0 0;
+  background: transparent;
 }
 .utility-image-entry > .image-molecule-actions {
   margin: 4px 0 0;
 }
-.utility-tabbar > .task-backend-control {
-  flex: 0 0 auto;
-  max-width: min(100%, 220px);
+.utility-template-controls {
+  width: min(100%, var(--utility-page-width));
+  margin-inline: auto;
+  padding-inline: 12px;
 }
 .utility-template-controls .module-template {
-  margin: 0 0 4px;
+  margin-block: 0 8px;
 }
 .utility-template-controls .example-toolbar {
   min-height: 32px;
@@ -282,6 +285,36 @@
 .utility-task-result > header h2 {
   margin: 0;
   font-size: 18px;
+}
+.utility-result-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.25;
+}
+.utility-result-status::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.utility-result-status[data-status="succeeded"] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.utility-result-status[data-status="failed"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.utility-result-status[data-status="running"] {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .utility-result-actions {
   display: flex;

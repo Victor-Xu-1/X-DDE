@@ -1557,17 +1557,15 @@ ALIGNED_COMPARISON_DIFF = "30709bb86b677931b8da5c0b16cf5ae6f2d4f166bc75cb947aa3a
 UTILITY_RESULT_DESKTOP_FILES = {
     ".github/workflows/molecular-utility-checks.yml",
     "docs/frontend-layout.md",
-    "frontend/src/utilities/UtilityImageTask.test.tsx",
-    "frontend/src/utilities/UtilitySinglePage.test.tsx",
-    "frontend/src/utilities/UtilityTask.test.tsx",
-    "frontend/src/utilities/UtilityTask.tsx",
-    "frontend/src/utilities/UtilityWorkspace.test.tsx",
+    "frontend/src/utilities/ImageRecognition.tsx",
+    "frontend/src/utilities/UtilityTaskResult.tsx",
+    "frontend/src/utilities/UtilityWorkspace.tsx",
+    "frontend/src/utilities/utilities.css",
     "frontend/src/utilities/utility-review-workspace.css",
-    "server_tests/molecular_review_capture.py",
+    "frontend/src/utilities/utility-task.css",
     "server_tests/test_utility_result_desktop.py",
-    "server_tests/utility_workspace_capture.py",
 }
-UTILITY_RESULT_DESKTOP_DIFF = "5f3c4fe2dad7231d9977d986b87c45745313380a1701b148c1ac2f9781b4bba8"
+UTILITY_RESULT_DESKTOP_DIFF = "c5fe1b023d34a1560ac96f14d9eed4708c673772f4046b1c547f8325707bbc61"
 # This exact change set has its own native and browser workflow, including the
 # shared utility inputs. Other diffs still take their regular validation paths.
 MOUSE_PK_FILES = {

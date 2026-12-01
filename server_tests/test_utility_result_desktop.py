@@ -19,6 +19,7 @@ JOB = "5c35e148-cb26-4e46-b5ab-2231e228ccea"
 TOOLS = (
     ("admet", "ADMET prediction", "ADMET 预测"),
     ("brain", "Brain penetration", "透脑评估"),
+    ("pk", "Mouse pharmacokinetics", "小鼠药代动力学"),
     ("properties", "Molecular properties", "分子性质"),
     ("screen", "Similarity & structural alerts", "相似性与结构筛查"),
     ("states", "Protonation & tautomers", "质子化与互变异构"),
@@ -29,9 +30,14 @@ def verify_image_workspaces(page, strip, zh, evidence):
     for key, en, cn in TOOLS:
         strip.get_by_role("button", name=cn if zh else en, exact=True).click()
         tool = page.locator(f'.utility-panel[data-utility="{key}"]')
+        head = tool.locator(".utility-page-header")
+        expect(head.get_by_role("heading", name=cn if zh else en, exact=True)).to_be_visible()
+        expect(head.get_by_role("switch")).not_to_be_checked()
         source = tool.locator(".utility-source-pane")
         input_page = tool.locator(".utility-input-page")
         expect(input_page).to_be_visible()
+        page_width = input_page.bounding_box()["width"]
+        assert abs(head.bounding_box()["width"] - page_width) <= 1
         expect(tool.locator(".utility-result-page")).to_have_count(0)
         expect(source.locator(".utility-image-pad")).to_have_count(2 if key == "screen" else 1)
         form = source.locator(".utility-task-form")
@@ -107,6 +113,13 @@ def test_utility_switches_to_the_accepted_result_page(
         before = page.request.get(power).json()
         page.goto(f"{base}/#view=utilities")
         strip = page.locator(".utility-tabs")
+        expect(strip.get_by_role("button")).to_have_count(7)
+        recognition_header = page.locator(
+            '.utility-panel[data-utility="image"] .utility-page-header'
+        )
+        expect(recognition_header.get_by_role("heading", level=1)).to_be_visible()
+        reconnect = "重新连接" if zh else "Reconnect"
+        expect(recognition_header.get_by_role("button", name=reconnect)).to_be_visible()
         verify_image_workspaces(page, strip, zh, evidence)
         properties = "分子性质" if zh else "Molecular properties"
         strip.get_by_role("button", name=properties, exact=True).click()
@@ -129,14 +142,17 @@ def test_utility_switches_to_the_accepted_result_page(
         result = tool.get_by_role("region", name="本次结果" if zh else "Current results")
         heading = result.get_by_role("heading", name="结果" if zh else "Results", exact=True)
         expect(heading).to_be_focused()
-        assert heading.bounding_box()["y"] <= 160
+        expect(heading).to_be_in_viewport()
+        status = result.locator(".utility-result-status")
+        expect(status).to_have_attribute("data-status", "succeeded")
         expect(strip.get_by_role("button", name=properties, exact=True)).to_be_in_viewport()
         download = "任务详情与下载" if zh else "Task details & downloads"
         link = result.get_by_role("link", name=download)
         expect(link).to_have_attribute("href", f"/#task={JOB}")
         expect(tool.locator(".utility-input-page")).to_be_hidden()
         expect(run).to_have_count(0)
-        assert result.bounding_box()["width"] >= tool.bounding_box()["width"] - 26
+        title_width = tool.locator(".utility-page-header").bounding_box()["width"]
+        assert result.bounding_box()["width"] >= title_width - 26
         canvas = result.locator(".structure-workbench-view .molecule-image img").first
         expect(canvas).to_be_visible(timeout=35000)
         structure = result.locator(".structure-workbench-view").bounding_box()

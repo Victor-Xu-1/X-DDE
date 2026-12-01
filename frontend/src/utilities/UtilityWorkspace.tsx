@@ -1,4 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import {
+  ApartmentOutlined,
+  BarChartOutlined,
+  ExperimentOutlined,
+  FundOutlined,
+  MedicineBoxOutlined,
+  PictureOutlined,
+  SwapOutlined,
+} from "@ant-design/icons";
 import type { Job, Language } from "../types";
 import { ImageRecognition } from "./ImageRecognition";
 import { UtilityTask, utilityCapability } from "./UtilityTask";
@@ -37,6 +46,15 @@ const utilityTabs = [
   ],
 ] as const;
 type Utility = (typeof utilityTabs)[number][0];
+const utilityIcons = {
+  image: PictureOutlined,
+  admet: MedicineBoxOutlined,
+  brain: ApartmentOutlined,
+  pk: FundOutlined,
+  properties: BarChartOutlined,
+  screen: ExperimentOutlined,
+  states: SwapOutlined,
+} satisfies Record<Utility, typeof PictureOutlined>;
 
 function revealTab(strip: HTMLElement, tab: HTMLButtonElement) {
   if (!strip.clientWidth) return;
@@ -120,34 +138,31 @@ export function UtilityWorkspace({
           className="utility-tabs"
           aria-label={zh ? "小工具分类" : "Utility tools"}
         >
-          {utilityTabs.map(([id, cn, en, shortCn, shortEn]) => (
-            <button
-              key={id}
-              type="button"
-              aria-label={zh ? cn : en}
-              title={zh ? cn : en}
-              ref={active === id ? activeTab : undefined}
-              aria-pressed={active === id}
-              onClick={() => selectUtility(id)}
-            >
-              <span className="utility-tab-full">{zh ? cn : en}</span>
-              <span className="utility-tab-compact" aria-hidden="true">
-                {zh ? shortCn : shortEn}
-              </span>
-            </button>
-          ))}
+          {utilityTabs.map(([id, cn, en, shortCn, shortEn]) => {
+            const Icon = utilityIcons[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-label={zh ? cn : en}
+                title={zh ? cn : en}
+                ref={active === id ? activeTab : undefined}
+                aria-pressed={active === id}
+                onClick={() => selectUtility(id)}
+              >
+                <Icon aria-hidden="true" />
+                <span className="utility-tab-full">{zh ? cn : en}</span>
+                <span className="utility-tab-compact" aria-hidden="true">
+                  {zh ? shortCn : shortEn}
+                </span>
+              </button>
+            );
+          })}
         </nav>
-        <div
-          className="utility-tab-actions"
-          ref={setImageActions}
-          hidden={active !== "image"}
-        />
-        {backendScope && (
-          <TaskBackendControl language={language} scope={backendScope} />
-        )}
       </div>
       {utilityTabs.map(([id, cn, en]) => {
         if (!visited.includes(id)) return null;
+        const Icon = utilityIcons[id];
         return (
           <section
             className="utility-panel"
@@ -156,27 +171,38 @@ export function UtilityWorkspace({
             hidden={active !== id}
             aria-label={zh ? cn : en}
           >
-            {id !== "image" ? (
-              <>
-                <h1 className="sr-only">{zh ? cn : en}</h1>
-                <PrimaryBackendScope.Provider value={backendScope}>
-                  <UtilityTask
-                    tool={id}
+            <header className="utility-page-header">
+              <Icon className="utility-page-icon" aria-hidden="true" />
+              <h1>{zh ? cn : en}</h1>
+              {id === "image" ? (
+                <div className="utility-page-actions" ref={setImageActions} />
+              ) : active === id && backendScope ? (
+                <div className="utility-page-actions">
+                  <TaskBackendControl
                     language={language}
-                    onCreated={onCreated}
-                    jobs={jobs}
-                    active={visible && active === id}
-                    drawing={drawings[id]}
-                    onDrawingHandled={(token) => {
-                      setDrawings((previous) =>
-                        previous[id]?.id === token
-                          ? { ...previous, [id]: undefined }
-                          : previous,
-                      );
-                    }}
+                    scope={backendScope}
                   />
-                </PrimaryBackendScope.Provider>
-              </>
+                </div>
+              ) : null}
+            </header>
+            {id !== "image" ? (
+              <PrimaryBackendScope.Provider value={backendScope}>
+                <UtilityTask
+                  tool={id}
+                  language={language}
+                  onCreated={onCreated}
+                  jobs={jobs}
+                  active={visible && active === id}
+                  drawing={drawings[id]}
+                  onDrawingHandled={(token) => {
+                    setDrawings((previous) =>
+                      previous[id]?.id === token
+                        ? { ...previous, [id]: undefined }
+                        : previous,
+                    );
+                  }}
+                />
+              </PrimaryBackendScope.Provider>
             ) : (
               <ImageRecognition
                 language={language}

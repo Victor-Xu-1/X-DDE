@@ -173,9 +173,6 @@ export function ImageRecognition({
       className="utility-recognition"
       aria-label={zh ? "小工具" : "Utilities"}
     >
-      <h1 className="sr-only">
-        {zh ? "图片转分子结构" : "Image to molecular structure"}
-      </h1>
       {actionsTarget ? createPortal(actions, actionsTarget) : actions}
       {status === "checking" && (
         <p role="status">
