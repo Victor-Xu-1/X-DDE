@@ -1,5 +1,7 @@
+import type { Data } from "plotly.js";
 import type { Language } from "../types";
-import { SimulationPlot } from "../simulations/SimulationPlot";
+import { InteractivePlot } from "../presentation/plots/InteractivePlot";
+import { formatPkValue, pkRoutes } from "./endpoints";
 import type { ProtacPkRow } from "./types";
 
 export function ProtacPkCurve({
@@ -10,15 +12,9 @@ export function ProtacPkCurve({
   language: Language;
 }) {
   const zh = language === "zh";
-  const routes = [
-    ["IV", "IV · 1 mg/kg", "#2c63ba"],
-    ["PO", "PO · 10 mg/kg", "#a64b81"],
-  ] as const;
-  const series = routes.flatMap(([route, label, color]) => {
-    const points = row.curves?.[route];
-    return points?.length
-      ? [{ label, color, points: points.map(([x, y]) => ({ x, y })) }]
-      : [];
+  const series = pkRoutes.flatMap((route) => {
+    const points = row.curves?.[route.id];
+    return points?.length ? [{ ...route, points }] : [];
   });
   if (!series.length) {
     return (
@@ -26,19 +22,81 @@ export function ProtacPkCurve({
         <h3>{zh ? "暂无药时曲线" : "No concentration–time data"}</h3>
         <p>
           {zh
-            ? "导入含小鼠血浆实测浓度、给药途径、剂量和时间的 CSV 后，可在这里比较 IV 与 PO 曲线。当前模型未发布曲线权重。"
-            : "Import a CSV with route, dose, time and measured mouse plasma concentration to compare IV and PO curves. The current model has no released curve weights."}
+            ? "导入含给药途径、剂量、采样时间和小鼠血浆实测浓度的 CSV，即可查看对应曲线。"
+            : "Import a CSV with route, dose, sampling time and measured mouse plasma concentration to view the curves."}
         </p>
       </section>
     );
   }
+  const time = zh ? "时间 (h)" : "Time (h)";
+  const concentration = zh
+    ? "血浆浓度 (ng/mL)"
+    : "Plasma concentration (ng/mL)";
+  const data: Data[] = series.map(
+    ({ id, dose, color, dash, symbol, points }) => ({
+      type: "scatter",
+      mode: "lines+markers",
+      name: id + " · " + dose,
+      x: points.map(([value]) => value),
+      y: points.map(([, value]) => value),
+      line: { color, dash, width: 2.8 },
+      marker: { color, symbol, size: 8, line: { color: "#fff", width: 1 } },
+      hovertemplate:
+        "%{fullData.name}<br>" +
+        time +
+        ": %{x:.4g}<br>" +
+        concentration +
+        ": %{y:.4g}<extra></extra>",
+    }),
+  );
   return (
-    <SimulationPlot
-      title={zh ? "实测浓度–时间曲线" : "Measured concentration–time curves"}
-      xLabel={zh ? "时间 (h)" : "Time (h)"}
-      yLabel={zh ? "血药浓度 (ng/mL)" : "Plasma concentration (ng/mL)"}
-      series={series}
-      language={language}
-    />
+    <div className="pk-curve">
+      <InteractivePlot
+        title={zh ? "实测浓度–时间曲线" : "Measured concentration–time curves"}
+        data={data}
+        language={language}
+        height={340}
+        layout={{
+          xaxis: {
+            title: { text: time, standoff: 10 },
+            gridcolor: "#e7edf5",
+            automargin: true,
+          },
+          yaxis: {
+            title: { text: concentration, standoff: 10 },
+            gridcolor: "#e7edf5",
+            automargin: true,
+          },
+          legend: { orientation: "h", x: 0, y: 1.04, yanchor: "bottom" },
+          margin: { l: 68, r: 18, t: 52, b: 60 },
+        }}
+      />
+      <details className="pk-method">
+        <summary>{zh ? "查看采样数据" : "View sampled concentrations"}</summary>
+        <div className="pk-sampling-tables">
+          {series.map(({ id, dose, points }) => (
+            <table key={id}>
+              <caption>
+                {id} · {dose}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{time}</th>
+                  <th scope="col">{concentration}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {points.map(([hour, value]) => (
+                  <tr key={hour}>
+                    <th scope="row">{formatPkValue(hour, language)}</th>
+                    <td>{formatPkValue(value, language)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+        </div>
+      </details>
+    </div>
   );
 }

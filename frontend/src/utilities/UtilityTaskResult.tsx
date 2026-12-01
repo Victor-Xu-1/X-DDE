@@ -1,4 +1,9 @@
 import type { Ref } from "react";
+import {
+  DownloadOutlined,
+  EditOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
 import type { Job, Language } from "../types";
 import { translator } from "../i18n";
 import { OperationResults } from "../operations/OperationResults";
@@ -54,6 +59,7 @@ export function UtilityTaskResult({
         </span>
         <div className="utility-result-actions">
           <a href={"/#task=" + encodeURIComponent(job.id)}>
+            <DownloadOutlined aria-hidden="true" />
             {zh ? "任务详情与下载" : "Task details & downloads"}
           </a>
           {onEdit && (
@@ -63,6 +69,7 @@ export function UtilityTaskResult({
               disabled={submitting}
               onClick={() => whileIdle(onEdit)}
             >
+              <EditOutlined aria-hidden="true" />
               {zh ? "编辑输入" : "Edit inputs"}
             </button>
           )}
@@ -73,6 +80,7 @@ export function UtilityTaskResult({
               disabled={submitting}
               onClick={() => whileIdle(onNewTask)}
             >
+              <PlusOutlined aria-hidden="true" />
               {zh ? "新建任务" : "New task"}
             </button>
           )}

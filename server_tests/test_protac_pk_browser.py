@@ -53,9 +53,14 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
         rows = result.locator("tr[data-pk-endpoint]")
         expect(rows).to_have_count(10)
         expect(result.locator("[data-model-score]")).to_have_count(3)
+        structure_tab = result.get_by_role(
+            "tab", name="分子结构" if zh else "Molecular structure",
+        )
+        structure_tab.click()
         drawing = result.locator(".molecule-image")
         drawing.scroll_into_view_if_needed()
         expect(drawing).to_have_attribute("data-drawing-state", "ready", timeout=45000)
+        result.get_by_role("tab", name="药代指标" if zh else "PK endpoints").click()
         clearance = result.locator('[data-pk-endpoint="iv_cl_l_h_kg"]')
         clearance.scroll_into_view_if_needed()
         expect(clearance).to_be_in_viewport()

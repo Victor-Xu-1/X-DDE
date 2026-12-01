@@ -1,0 +1,96 @@
+.utility-task-result > header {
+  margin-block-end: 12px;
+  padding-block: 8px 12px;
+}
+.utility-result-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.utility-result-actions > a {
+  min-height: 36px;
+}
+
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  :is(
+    .admet-endpoint-scroll,
+    .library-screen-records,
+    .property-descriptors > table
+  ) {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  :is(
+    .admet-result-toolbar,
+    .library-screen-results-heading,
+    .state-preview-controls
+  ) {
+  padding-block: 6px;
+  gap: 8px 12px;
+}
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  .admet-result-toolbar:has(input[type="search"]) {
+  justify-content: start;
+}
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  .admet-endpoint-scroll
+  tbody
+  > tr:hover {
+  background: var(--surface-hover);
+}
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  .admet-endpoint-scroll
+  .admet-endpoint-value
+  strong {
+  font-variant-numeric: tabular-nums;
+}
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  .property-descriptors
+  > table {
+  border-spacing: 0;
+  border-collapse: separate;
+  overflow: hidden;
+}
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  .property-descriptors
+  th {
+  color: var(--muted);
+  background: transparent;
+}
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  .property-descriptors
+  td {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  .library-screen-results-heading {
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 10px;
+}
+.utility-panel
+  :is(.utility-result-page, .utility-template-controls)
+  .state-preview-controls {
+  border-block-end: 1px solid var(--line);
+}
+.utility-panel[data-utility="image"] .utility-recognition-frame {
+  border-color: color-mix(in srgb, var(--accent) 16%, var(--line));
+  box-shadow: 0 3px 16px rgb(18 34 60 / 5%);
+}
+@container utility-result (max-width: 550px) {
+  .utility-result-actions {
+    flex-basis: 100%;
+  }
+}

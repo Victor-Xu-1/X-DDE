@@ -14,6 +14,7 @@ import {
 } from "../guided/InputActionScope";
 import "./utility-task.css";
 import "./utility-review-workspace.css";
+import "./utility-result-presentation.css";
 import { TaskPresentationContext } from "../guided/TaskPresentation";
 import { UtilityTaskResult } from "./UtilityTaskResult";
 import { UtilityDrawingContext } from "./UtilityDrawingContext";
