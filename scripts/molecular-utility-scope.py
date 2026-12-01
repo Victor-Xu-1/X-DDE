@@ -1566,7 +1566,7 @@ UTILITY_RESULT_DESKTOP_FILES = {
     "server_tests/test_utility_result_desktop.py",
     "server_tests/utility_workspace_capture.py",
 }
-UTILITY_RESULT_DESKTOP_DIFF = "7ab885664e32f2d1d5cad371e6d7738f2dce716671e2b043e9822c7a1546a022"
+UTILITY_RESULT_DESKTOP_DIFF = "83c10d903304c1f309c177794a833467b22adf23e7b129fdca9de1a30c64b4d8"
 RESULT_HANDOFF_DESKTOP_FILES = {
     "frontend/src/App.tsx",
     "frontend/src/App.test.tsx",

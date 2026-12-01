@@ -132,15 +132,16 @@
   border-block-start: 1px solid var(--line);
 }
 
-@container utility-result (width < 640px) {
-  .studio-app
-    .utility-task-result
-    .structure-workbench:not([data-workspace-expanded]) {
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-    gap: 10px;
-  }
+.studio-app
+  .utility-result-page
+  .utility-task-result
+  .structure-workbench:not([data-workspace-expanded]) {
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  gap: 10px;
+}
 
+@container utility-result (width < 640px) {
   .utility-task-result > header {
     gap: 4px 8px;
   }

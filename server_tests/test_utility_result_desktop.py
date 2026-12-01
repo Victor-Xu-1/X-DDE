@@ -139,6 +139,11 @@ def test_utility_switches_to_the_accepted_result_page(
         assert result.bounding_box()["width"] >= tool.bounding_box()["width"] - 26
         canvas = result.locator(".structure-workbench-view .molecule-image img").first
         expect(canvas).to_be_visible(timeout=35000)
+        structure = result.locator(".structure-workbench-view").bounding_box()
+        details = result.locator(".structure-workbench-details").bounding_box()
+        assert structure and details
+        assert details["y"] >= structure["y"] + structure["height"] - 1
+        assert abs(details["x"] - structure["x"]) <= 1
         canvas.scroll_into_view_if_needed()
         expect(canvas).to_be_in_viewport(ratio=0.9)
         assert canvas.evaluate(
