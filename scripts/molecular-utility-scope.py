@@ -1598,7 +1598,6 @@ MOUSE_PK_FILES = {
     "server_tests/test_protac_pk_browser.py",
     "server_tests/test_protac_pk_native.py",
     "server_tests/test_task_actions_browser.py",
-    "server_tests/test_task_entry_route_browser.py",
     "src/opendde_workbench/admet/bindings.py",
     "src/opendde_workbench/admet/contract.py",
     "src/opendde_workbench/admet/native_inputs.py",
@@ -1637,7 +1636,7 @@ MOUSE_PK_FILES = {
     "tests/test_stat6_predicted_references.py",
     "tests/test_study_module_revisions.py",
 }
-MOUSE_PK_DIFF = "a9313932b3e943c8031376682ac2787c5ce210af9588a0dc5788940e2fb536b4"
+MOUSE_PK_DIFF = "22bec359e0b6ae8edde01583069d24878d9a782381802d1d2873f297475ac3d5"
 RESULT_HANDOFF_DESKTOP_FILES = {
     "frontend/src/App.tsx",
     "frontend/src/App.test.tsx",

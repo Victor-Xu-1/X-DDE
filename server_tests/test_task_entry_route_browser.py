@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from playwright.sync_api import expect
 
-from server_tests.test_task_status_browser import A, B, job
+from server_tests.test_task_status_browser import A, B
 from server_tests.test_task_status_browser import fixture_page as status_fixture_page
 
 fixture_page = status_fixture_page
@@ -101,20 +101,7 @@ def test_new_task_keeps_prior_result_filter_and_ignores_stale_task(fixture_page,
 @pytest.mark.parametrize(("language", "width"), [("en", 1440), ("zh", 390)])
 def test_immediate_new_task_preserves_uncommitted_search(fixture_page, language, width):
     page, _, counts, _, capture = fixture_page
-    study_job = job(A, "succeeded")
-    study_job["request"] = {"operation": "ternary_model", "name": "STAT6 ternary comparison"}
-    page.route(
-        "**/api/task-history?**",
-        lambda route: route.fulfill(
-            json={
-                "items": [{"job": study_job, "capability_id": "deepternary.model"}],
-                "counts": {"deepternary.model": {"total": 1, "active": 0}},
-                "total": 1,
-                "offset": 0,
-                "limit": 20,
-            }
-        ),
-    )
+    empty_history(page)
     page.goto(os.environ["WB_BROWSER_URL"] + "/#view=results&module=proximity")
     zh = language == "zh"
     search = page.get_by_role(
