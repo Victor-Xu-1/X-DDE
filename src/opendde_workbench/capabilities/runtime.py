@@ -51,6 +51,9 @@ def availability(spec: CapabilitySpec, settings, readiness: dict) -> CapabilityA
             "independent_candidate_numbering",
             "clinical_immunogenicity_not_predicted",
         ]
+    elif spec.environment == "protac_pk":
+        checks = {"runtime": bool(backends.get("protac_pk", {}).get("ready"))}
+        specific = ["exact_chemical_records", "published_model_digests", "mouse_pk_endpoint_scope"]
     elif spec.environment == "admet":
         checks = {"runtime": bool(backends.get("admet", {}).get("ready"))}
         specific = [

@@ -568,6 +568,25 @@ export const methodChoices = [
     ],
   },
   {
+    id: "method.protac.pk",
+    label: ["小鼠药代动力学", "Mouse pharmacokinetics"],
+    default: "protac.pk",
+    default_basis: [
+      "当前唯一接入的方法，已默认选中。",
+      "The only integrated method is selected by default.",
+    ],
+    options: [
+      {
+        id: "protac.pk",
+        label: "EGFR-PROPK",
+        note: [
+          "评估 PROTAC 小鼠静脉清除率、稳态分布容积及口服终末半衰期。",
+          "Assess mouse IV clearance, volume of distribution and oral terminal half-life.",
+        ],
+      },
+    ],
+  },
+  {
     id: "method.admet.brain",
     label: ["透脑评估", "Brain penetration"],
     default: "admet.brain",

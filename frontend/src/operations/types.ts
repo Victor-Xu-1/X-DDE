@@ -72,6 +72,7 @@ export type TaskRequest =
   | Prediction
   | import("../humanization/types").HumanizationTask
   | import("../admet/types").AdmetTask
+  | import("../protac-pk/types").ProtacPkTask
   | import("../quality/types").PoseQualityTask
   | import("../antibodies/types").AntibodyNumberTask
   | import("../chemistry/screen-types").LibraryScreenTask

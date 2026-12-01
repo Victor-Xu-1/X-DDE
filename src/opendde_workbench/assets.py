@@ -262,7 +262,7 @@ class AssetStore:
             from .humanization.bindings import sequence_bindings
 
             return sequence_bindings(request, self)
-        if getattr(request, "operation", None) == "admet_predict":
+        if getattr(request, "operation", None) in {"admet_predict", "protac_pk_predict"}:
             from .admet.bindings import admet_bindings
 
             return admet_bindings(request, self)
@@ -455,6 +455,7 @@ class AssetStore:
                     "library_screen",
                     "pose_quality",
                     "admet_predict",
+                    "protac_pk_predict",
                 }
             ):
                 records = [

@@ -202,12 +202,14 @@ export const researchModules: readonly ResearchModule[] = [
     recommended: [
       "admet.predict",
       "admet.brain",
+      "protac.pk",
       "properties",
       "chemistry.screen",
     ],
     tools: [
       "admet.predict",
       "admet.brain",
+      "protac.pk",
       "properties",
       "chemistry.screen",
       "diffsbdd.properties",

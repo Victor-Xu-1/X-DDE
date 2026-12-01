@@ -4,6 +4,7 @@ import { ExampleActions } from "../examples/ExampleActions";
 import { ExampleContext } from "../examples/context";
 import type { PreparedExample } from "../examples/types";
 import { AdmetForm } from "../admet/AdmetForm";
+import { ProtacPkForm } from "../protac-pk/ProtacPkForm";
 import { PropertyForm } from "../operations/PropertyForm";
 import { LibraryScreenForm } from "../chemistry/LibraryScreenForm";
 import { StateForm } from "../chemistry/StateForm";
@@ -21,6 +22,7 @@ import type { EditorDrawing } from "./useRecognitionDrawing";
 const utilities = {
   admet: { capability: "admet.predict", Form: AdmetForm },
   brain: { capability: "admet.brain", Form: AdmetForm },
+  pk: { capability: "protac.pk", Form: ProtacPkForm },
   properties: { capability: "properties", Form: PropertyForm },
   screen: { capability: "chemistry.screen", Form: LibraryScreenForm },
   states: { capability: "chemistry.states", Form: StateForm },

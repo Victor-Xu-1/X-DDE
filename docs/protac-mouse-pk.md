@@ -1,0 +1,35 @@
+# PROTAC mouse pharmacokinetics
+
+In **Small tools**, open **Mouse pharmacokinetics**. Paste or drop a structure image, enter a molecule through the structure editor, or select an SDF file. A candidate set can contain up to 50 records. Enable EGFR-PROPK and then select **Predict mouse PK**. Results include the submitted 2D structure, the three endpoints and a CSV download. The same task and its history are available in **Properties and safety**.
+
+The model runs on CPU for the lifetime of a task. The platform starts with the backend disabled. Turning the backend on permits submissions without preloading weights.
+
+## Released endpoints
+
+| Endpoint | Route and dose in source study | Units |
+| --- | --- | --- |
+| Clearance | IV, 1 mg/kg | mL/min/kg |
+| Steady-state volume of distribution | IV, 1 mg/kg | mL/kg |
+| Terminal half-life | PO, 10 mg/kg | h |
+
+Scores are the outputs of the [published EGFR-PROPK weights](https://github.com/Zhang-Ran-0119/EGFR-PROPK/tree/6940cb90c449e6c6d0678508fc2f228da796e028). The authors did not publish the fitted target scaler. Reference estimates apply the authors' transform with a scale reconstructed from 99 complete public measurements. The download distinguishes the scores and reference estimates. The [study](https://doi.org/10.1038/s42004-026-01938-3) used CD-1 mice and EGFR-targeting PROTACs. Other targets, molecular glues, and other dosing conditions need independent validation. F%, AUC, Cmax, Tmax, and concentration–time curves require separately trained endpoints.
+
+## Prepare the optional runtime
+
+Use a Linux host with cgroup v2 and a user systemd session. Set `PK_HOME` to the chosen component directory, create an isolated Python 3.11 environment, and install the reviewed CPU dependencies:
+
+```sh
+uv venv --python 3.11 "$PK_HOME/venv"
+uv pip install --python "$PK_HOME/venv/bin/python" \
+  --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0+cpu'
+uv pip install --python "$PK_HOME/venv/bin/python" \
+  'numpy==1.26.4' 'rdkit==2025.9.5' 'catboost==1.2.8' 'dgl==1.1.3' 'dgllife==0.3.2'
+```
+
+With X-DDE installed in its usual Python environment, run the provisioner from the source checkout:
+
+```sh
+python scripts/provision-protac-pk.py "$PK_HOME"
+```
+
+The provisioner verifies the published artifacts, extracts native CatBoost model bytes without executing pickle and stages the DGL weights. The three original checkpoints and public calibration data match the [authors' CC BY 4.0 archive](https://doi.org/10.5281/zenodo.18276159). The GIN encoder is from [DGL-LifeSci](https://github.com/awslabs/dgl-lifesci). A prepared directory can be moved with the service stopped, provided the venv is recreated at its final path. Set `WB_PROTAC_PK_HOME` to the prepared directory in the X-DDE service environment. Task execution uses the existing resource controller and does not fetch files.

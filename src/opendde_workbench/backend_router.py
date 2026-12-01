@@ -28,6 +28,7 @@ from .integrations.backend import ScientificBackend
 from .integrations.runtime import readiness as scientific_readiness
 from .integrations.specs import PROGRAMS
 from .pockets.backend import PocketBackend
+from .protac_pk.backend import ProtacPkBackend
 from .quality.backend import QualityBackend
 from .receptors.backend import ReceptorBackend
 from .space.backend import SpaceBackend
@@ -50,6 +51,7 @@ class BackendRouter:
         self.anarcii = AntibodyBackend(settings)
         self.posebusters = QualityBackend(settings)
         self.admet = AdmetBackend(settings)
+        self.protac_pk = ProtacPkBackend(settings)
         self.sapiens = HumanizationBackend(settings)
         self.scientific = {
             key: ScientificBackend(settings, key)
@@ -74,6 +76,7 @@ class BackendRouter:
             "anarcii",
             "posebusters",
             "admet",
+            "protac_pk",
             "sapiens",
             "drugclip",
             "deli",
@@ -88,6 +91,8 @@ class BackendRouter:
             return await self.scientific[implementation].start(job, directory)
         if implementation == "sapiens":
             return await self.sapiens.start(job, directory)
+        if implementation == "protac_pk":
+            return await self.protac_pk.start(job, directory)
         if implementation == "admet":
             return await self.admet.start(job, directory)
         if implementation == "posebusters":
@@ -174,6 +179,8 @@ class BackendRouter:
             await self.scientific[implementation].stop(job.id, directory)
         elif implementation == "sapiens":
             await self.sapiens.stop(job.id, directory)
+        elif implementation == "protac_pk":
+            await self.protac_pk.stop(job.id, directory)
         elif implementation == "admet":
             await self.admet.stop(job.id, directory)
         elif implementation == "posebusters":
@@ -272,6 +279,7 @@ class BackendRouter:
                 "anarcii": anarcii,
                 "posebusters": quality,
                 "admet": admet,
+                "protac_pk": await self._checked_readiness("protac_pk", self.protac_pk.readiness()),
                 "sapiens": sapiens,
                 "discovery": await self.discovery.readiness(),
             },

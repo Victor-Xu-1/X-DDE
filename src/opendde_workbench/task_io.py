@@ -88,6 +88,10 @@ def successful(job: Job, directory: Path, exit_code: int) -> bool:
         from .humanization.result import validate_humanization
 
         validate_humanization(result, job.request, output)
+    if operation == "protac_pk_predict":
+        from .protac_pk.result import validate_result
+
+        validate_result(result, job.request, directory)
     if operation == "admet_predict":
         from .admet.result import validate_admet
 

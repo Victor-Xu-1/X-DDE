@@ -136,6 +136,16 @@ def capture(settings: Settings, software: str) -> EnvironmentRecord:
         matched = bool(
             runtime["image"] and installed.get("sapiens", {}).get("image") == runtime["image"]
         )
+    elif software == "protac_pk":
+        from .protac_pk.model_lock import CALIBRATION_SHA256, MODEL_FILES, MODEL_REVISION, VERSIONS
+
+        runtime = {
+            "model_revision": MODEL_REVISION,
+            "reference_calibration_sha256": CALIBRATION_SHA256,
+            **MODEL_FILES,
+            **VERSIONS,
+        }
+        matched = False
     elif software == "admet":
         from .admet.image import lock_digest
         from .admet.manifest import METADATA_DIGEST

@@ -41,6 +41,13 @@ _DEFINITIONS = (
         ("antibody_humanize",),
     ),
     ScientificEngine(
+        "protac_pk",
+        "EGFR-PROPK",
+        "PROTAC 小鼠药代动力学 / Mouse pharmacokinetics for PROTACs",
+        "local_process",
+        ("protac_pk_predict",),
+    ),
+    ScientificEngine(
         "admet",
         "ADMET-AI",
         "小分子 ADMET 与早期安全性预测 / Early molecular ADMET and safety predictions",

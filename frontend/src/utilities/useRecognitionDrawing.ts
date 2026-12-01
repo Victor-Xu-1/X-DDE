@@ -4,6 +4,7 @@ import { validImageMolecule, type ImageMolecule } from "./image-molecule";
 export const drawingDestinations = {
   admet: ["ADMET 预测", "ADMET prediction"],
   brain: ["透脑评估", "Brain penetration"],
+  pk: ["小鼠药代", "Mouse PK"],
   properties: ["分子性质", "Molecular properties"],
   screen: ["作为筛查参照分子", "Similarity query"],
   states: ["质子化与互变异构", "Protonation & tautomers"],

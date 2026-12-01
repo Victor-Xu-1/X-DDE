@@ -85,6 +85,15 @@ def register_operations(app, store, assets, settings, mutation):
                     raise HTTPException(
                         422, "Antibody sequence evaluation evidence is invalid or changed."
                     ) from exc
+            if job.request.operation == "protac_pk_predict":
+                from .protac_pk.result import validate_result
+
+                try:
+                    validate_result(value, job.request, root)
+                except (ValueError, TypeError, KeyError, OSError) as exc:
+                    raise HTTPException(
+                        422, "Mouse PK prediction evidence is invalid or changed."
+                    ) from exc
             if job.request.operation == "admet_predict":
                 from .admet.presentation import present_admet
 

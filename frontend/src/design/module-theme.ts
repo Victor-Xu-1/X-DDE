@@ -64,6 +64,7 @@ export function workspaceTheme(
       antibody_number: "biologics",
       antibody_humanize: "biologics",
       admet_predict: "properties",
+      protac_pk_predict: "properties",
       properties: "properties",
       library_screen: "properties",
     };

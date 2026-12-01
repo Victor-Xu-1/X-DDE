@@ -14,7 +14,7 @@ from pydantic import (
     model_validator,
 )
 
-from .admet.contract import AdmetTask
+from .admet.contract import AdmetTask, MolecularPredictionInput
 from .antibodies.contract import AntibodyNumberTask
 from .chemistry.cluster_contract import PoseClusterTask
 from .chemistry.contract import MolecularStatesTask
@@ -33,6 +33,7 @@ from .integrations.contract import OPERATIONS as INTEGRATED_OPERATIONS
 from .integrations.contract import IntegratedTask
 from .pockets.contract import PocketSearch
 from .prediction import Prediction
+from .protac_pk.contract import ProtacPkTask
 from .quality.contract import PoseQualityTask
 from .quality.contract import references as quality_references
 from .receptors.contract import ReceptorEnsembleTask
@@ -156,6 +157,7 @@ TaskRequest = Annotated[
     | Annotated[IntegratedTask, Tag("integrated_science")]
     | Annotated[HumanizationTask, Tag("antibody_humanize")]
     | Annotated[AdmetTask, Tag("admet_predict")]
+    | Annotated[ProtacPkTask, Tag("protac_pk_predict")]
     | Annotated[ReferenceImportTask, Tag("reference_import")]
     | Annotated[TargetResearchTask, Tag("target_research")]
     | Annotated[Prediction, Tag("predict")]
@@ -193,7 +195,7 @@ def input_identifiers(request: TaskRequest) -> set[str]:
 
     if isinstance(request, HumanizationTask):
         return {str(request.sequences.asset_id)}
-    if isinstance(request, AdmetTask):
+    if isinstance(request, MolecularPredictionInput):
         return {str(request.source.asset_id)}
     if isinstance(request, ReferenceImportTask):
         return {str(ref.asset_id) for ref in request.scientific_inputs}

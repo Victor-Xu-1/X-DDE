@@ -281,6 +281,12 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
 
                 assets.validate_bindings(value)
                 validate(value, readiness["engine"].get("backends", {}).get("sapiens", {}))
+            elif value.operation == "protac_pk_predict":
+                assets.validate_bindings(value)
+                if not readiness["engine"].get("backends", {}).get("protac_pk", {}).get("ready"):
+                    raise ValueError(
+                        "Configure the EGFR-PROPK runtime before submitting this task."
+                    )
             elif value.operation == "admet_predict":
                 from .admet.runtime import validate
 

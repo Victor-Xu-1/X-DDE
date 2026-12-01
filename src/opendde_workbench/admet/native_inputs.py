@@ -18,10 +18,10 @@ def inputs(request, bindings, directory):
         or path.stat().st_size > MAX_INPUT_BYTES
         or not path.resolve().is_relative_to((directory / "assets").resolve())
     ):
-        raise ValueError("ADMET input escapes its exact bounded snapshot.")
+        raise ValueError("molecular input escapes its exact bounded snapshot.")
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != source["sha256"]:
-        raise ValueError("The selected ADMET input bytes changed.")
+        raise ValueError("The selected molecular input bytes changed.")
     blocks = split_records(raw)
     if request.get("molecule"):
         selected = request["molecule"]["record"]

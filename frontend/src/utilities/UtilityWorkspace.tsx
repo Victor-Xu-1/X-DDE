@@ -19,6 +19,7 @@ const utilityTabs = [
   ],
   ["admet", "ADMET 预测", "ADMET prediction", "ADMET", "ADMET"],
   ["brain", "透脑评估", "Brain penetration", "透脑评估", "BBB"],
+  ["pk", "小鼠药代动力学", "Mouse pharmacokinetics", "小鼠药代", "Mouse PK"],
   ["properties", "分子性质", "Molecular properties", "分子性质", "Properties"],
   [
     "screen",
@@ -27,7 +28,13 @@ const utilityTabs = [
     "结构筛查",
     "Similarity",
   ],
-  ["states", "质子化与互变异构", "Protonation & tautomers", "质子化与互变", "Protonation"],
+  [
+    "states",
+    "质子化与互变异构",
+    "Protonation & tautomers",
+    "质子化与互变",
+    "Protonation",
+  ],
 ] as const;
 type Utility = (typeof utilityTabs)[number][0];
 

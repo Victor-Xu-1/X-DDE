@@ -13,7 +13,9 @@ def admet_bindings(task, assets):
         or asset.sha256 != ref.sha256
         or asset.size > MAX_INPUT_BYTES
     ):
-        raise ValueError("ADMET prediction requires exact SDF input bytes no larger than 8 MiB.")
+        raise ValueError(
+            "Molecular prediction requires exact SDF input bytes no larger than 8 MiB."
+        )
     assets.path(asset)
     if task.molecule:
         ScientificStore(assets.store, assets).validate_reference(task.molecule)

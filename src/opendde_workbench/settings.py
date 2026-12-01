@@ -49,6 +49,7 @@ class Settings:
     opendde_pids: int = 256
     dataset_file_bytes: int = 50 * 1024**3
     dataset_quota_bytes: int = 200 * 1024**3
+    protac_pk_home: Path | None = None
 
     @classmethod
     def from_env(cls):
@@ -125,6 +126,9 @@ class Settings:
             diffsbdd_manifest_sha256=os.environ.get("WB_DIFFSBDD_MANIFEST_SHA256")
             or diff.get("manifest_sha256"),
             state_dir=state,
+            protac_pk_home=path("WB_PROTAC_PK_HOME", "")
+            if os.environ.get("WB_PROTAC_PK_HOME")
+            else None,
             image_file=path(
                 "WB_IMAGE_FILE",
                 str(references / "image") if deployment else "/opt/opendde/image-reference.txt",

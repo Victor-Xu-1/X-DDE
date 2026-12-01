@@ -10,6 +10,7 @@ import { themeForModule } from "../design/module-theme";
 import { filterCapabilities, type ModalityFilter } from "./filter";
 import { QualityForm } from "../quality/QualityForm";
 import { AdmetForm } from "../admet/AdmetForm";
+import { ProtacPkForm } from "../protac-pk/ProtacPkForm";
 import { HumanizationForm } from "../humanization/HumanizationForm";
 import { AntibodyNumberForm } from "../antibodies/AntibodyNumberForm";
 import { LibraryScreenForm } from "../chemistry/LibraryScreenForm";
@@ -162,6 +163,8 @@ export function ToolCenter({
                 />
               ) : selected === "antibody.humanize" ? (
                 <HumanizationForm language={language} onCreated={onCreated} />
+              ) : selected === "protac.pk" ? (
+                <ProtacPkForm language={language} onCreated={onCreated} />
               ) : selected === "admet.brain" ? (
                 <AdmetForm
                   language={language}
