@@ -110,6 +110,8 @@ def test_prepared_runtime_is_discovered_at_start_and_can_be_overridden(tmp_path,
     runtime = tmp_path / "runtimes/protac-pk"
     runtime.mkdir(parents=True)
     assert Settings.from_env().protac_pk_home == runtime.resolve()
+    monkeypatch.setenv("WB_PROTAC_PK_HOME", "")
+    assert Settings.from_env().protac_pk_home == runtime.resolve()
 
     override = tmp_path / "configured-pk"
     monkeypatch.setenv("WB_PROTAC_PK_HOME", str(override))

@@ -63,6 +63,7 @@ class Settings:
 
         state = path("WB_STATE_DIR", str(home() / "state"))
         pk_runtime = home() / "runtimes/protac-pk"
+        pk_override = os.environ.get("WB_PROTAC_PK_HOME")
         deployment = read_json(state / "deployment.json")
         root = Path(deployment["root"]) if deployment else None
         installed = read_json(root / "installed.json") if root else {}
@@ -127,8 +128,8 @@ class Settings:
             diffsbdd_manifest_sha256=os.environ.get("WB_DIFFSBDD_MANIFEST_SHA256")
             or diff.get("manifest_sha256"),
             state_dir=state,
-            protac_pk_home=path("WB_PROTAC_PK_HOME", str(pk_runtime))
-            if os.environ.get("WB_PROTAC_PK_HOME") or pk_runtime.is_dir()
+            protac_pk_home=Path(pk_override or pk_runtime).expanduser().resolve()
+            if pk_override or pk_runtime.is_dir()
             else None,
             image_file=path(
                 "WB_IMAGE_FILE",

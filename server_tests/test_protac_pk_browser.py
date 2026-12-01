@@ -82,6 +82,31 @@ def assert_api_rejects_disabled_backend(page, base):
         response = post_task(page, base, path, data)
         assert response.status == status, response.text()
 
+    plan = post_task(
+        page,
+        base,
+        "/api/workflows/plans",
+        {"name": "Disabled PK check", "steps": [{"id": "pk", "request": task}]},
+    )
+    assert plan.status == 201, plan.text()
+    spec = plan.json()
+    started = post_task(
+        page,
+        base,
+        f"/api/workflows/plans/{spec['id']}/runs",
+        {"plan_sha256": spec["sha256"]},
+    )
+    assert started.status == 201, started.text()
+    url = base + "/api/workflows/runs/" + started.json()["id"]
+    deadline = monotonic() + 20
+    while monotonic() < deadline:
+        run = page.request.get(url).json()
+        if run["state"] != "running":
+            break
+        sleep(0.2)
+    assert run["state"] == "blocked" and not run["attempts"], run
+    assert "Enable EGFR-PROPK" in run["reason"]
+
 
 def post_task(page, base, path, data):
     session = page.request.get(base + "/api/session").json()
