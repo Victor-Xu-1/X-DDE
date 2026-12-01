@@ -11,33 +11,25 @@ from server_tests.publication_browser_helpers import export_figure, inspect_png
 def capture_utility_space(page, utility, evidence):
     expect(utility.locator(".utility-image-pad").first).to_be_visible()
     expect(utility.locator(".utility-run-controls .questionnaire-actions")).to_be_visible()
+    expect(utility.locator(".utility-result-page")).to_have_count(0)
     geometry = utility.evaluate("""panel => {
       const box = node => {
         const r = node.getBoundingClientRect();
         return {x: r.x, y: r.y, width: r.width, height: r.height, bottom: r.bottom};
       };
-      const workspace = panel.querySelector('.utility-review-workspace');
-      const inputs = workspace.querySelector('.utility-source-pane');
-      const image = inputs.querySelector('.utility-image-pad');
-      const alternatives = inputs.querySelector('.utility-task-form');
-      const result = workspace.querySelector('.utility-result-pane');
-      const actions = result.querySelector('.questionnaire-actions');
-      return {workspace: box(workspace), actions: box(actions), inputs: box(inputs),
-        image: box(image), alternatives: box(alternatives), result: box(result),
-        viewport: innerWidth, actionsPosition: getComputedStyle(actions).position,
+      const page = panel.querySelector('.utility-input-page');
+      const image = page.querySelector('.utility-image-sources');
+      const inputs = page.querySelector('.utility-task-form');
+      const actions = page.querySelector('.utility-run-controls .questionnaire-actions');
+      return {page: box(page), actions: box(actions), inputs: box(inputs), image: box(image),
+        actionsPosition: getComputedStyle(actions).position,
         pageOverflow: document.documentElement.scrollWidth > innerWidth + 1};
     }""")
     assert geometry["actionsPosition"] == "static", geometry
     assert not geometry["pageOverflow"], geometry
-    inputs, result, actions = geometry["inputs"], geometry["result"], geometry["actions"]
-    assert geometry["image"]["bottom"] <= geometry["alternatives"]["y"] + 1, geometry
-    assert result["y"] <= actions["y"] <= actions["bottom"] <= result["bottom"] + 1, geometry
-    if geometry["viewport"] > 1000:
-        assert inputs["x"] + inputs["width"] <= result["x"] + 1, geometry
-        assert result["width"] > inputs["width"], geometry
-        assert abs(result["y"] - inputs["y"]) <= 1, geometry
-    else:
-        assert inputs["bottom"] <= result["y"] + 1, geometry
+    assert geometry["image"]["bottom"] <= geometry["inputs"]["y"] + 1, geometry
+    assert geometry["inputs"]["bottom"] <= geometry["actions"]["y"] + 1, geometry
+    assert geometry["actions"]["bottom"] <= geometry["page"]["bottom"] + 1, geometry
     (evidence / "utility-first-step-geometry.json").write_text(json.dumps(geometry, indent=2))
     page.screenshot(path=evidence / "utility-first-step.png", full_page=True)
 

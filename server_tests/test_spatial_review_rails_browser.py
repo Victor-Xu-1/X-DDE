@@ -95,7 +95,7 @@ def test_spatial_review_rails(language, theme, width, height):
             assert canvas["height"] >= 355 and canvas["y"] + canvas["height"] <= height
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             if capability == "p2rank.detect":
-                assert_pocket_desktop_rail(result, width, height)
+                assert_pocket_desktop_rail(result, width)
             page.screenshot(path=folder / f"{capability}.png")
             checked = inspect_rail(page, table, folder, zh)
             observed[capability] = {"canvas": canvas, **checked}

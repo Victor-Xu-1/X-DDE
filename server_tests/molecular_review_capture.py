@@ -56,8 +56,8 @@ def capture_input_review(page, review, evidence):
         const box = element.getBoundingClientRect();
         return {x: box.x, y: box.y, width: box.width, height: box.height};
       };
-      const workspace = node.closest('.utility-review-workspace');
-      const actions = workspace.querySelector('.utility-run-controls .questionnaire-actions');
+      const page = node.closest('.utility-input-page');
+      const actions = page.querySelector('.utility-run-controls .questionnaire-actions');
       const select = node.querySelector('.molecule-drawing-style select');
       const style = getComputedStyle(select);
       const context = document.createElement('canvas').getContext('2d');

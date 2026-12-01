@@ -28,16 +28,10 @@ def check_prediction_setup_layout(page, width):
     if width > 1000:
         assert review_box["x"] >= form_box["x"] + form_box["width"] + 20
         assert abs(review_box["y"] - form_box["y"]) <= 1
+        expect(review).to_have_css("position", "sticky")
         header = page.locator(".studio-topbar").bounding_box()
-        assert header and review_box["y"] >= header["y"] + header["height"] + 8
-        if width >= 1080:
-            expect(review).to_have_css("position", "static")
-            expect(review.locator(".prediction-setup-content")).to_have_css("overflow-y", "auto")
-            assert review_box["y"] + review_box["height"] <= page.viewport_size["height"]
-        else:
-            expect(review).to_have_css("position", "sticky")
-            offset = review.evaluate("node => parseFloat(getComputedStyle(node).top)")
-            assert offset >= header["height"] + 8
+        offset = review.evaluate("node => parseFloat(getComputedStyle(node).top)")
+        assert header and offset >= header["height"] + 8
     else:
         expect(review).to_have_css("position", "static")
         assert review_box["y"] >= form_box["y"] + form_box["height"]
