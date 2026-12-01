@@ -12,6 +12,8 @@ from opendde_workbench.examples.bundle import restore_bundle
 from opendde_workbench.examples.bundle_release import SHA256
 from opendde_workbench.settings import Settings
 from server_tests.browser_platform import platform
+from server_tests.molecular_review_capture import capture_input_review
+from server_tests.utility_workspace_capture import capture_utility_space
 
 JOB = "5c35e148-cb26-4e46-b5ab-2231e228ccea"
 TOOLS = (
@@ -23,35 +25,37 @@ TOOLS = (
 )
 
 
-def verify_image_workspaces(page, strip, zh):
+def verify_image_workspaces(page, strip, zh, evidence):
     for key, en, cn in TOOLS:
         strip.get_by_role("button", name=cn if zh else en, exact=True).click()
         tool = page.locator(f'.utility-panel[data-utility="{key}"]')
         source = tool.locator(".utility-source-pane")
-        result = tool.locator(".utility-result-pane")
+        input_page = tool.locator(".utility-input-page")
+        expect(input_page).to_be_visible()
+        expect(tool.locator(".utility-result-page")).to_have_count(0)
         expect(source.locator(".utility-image-pad")).to_have_count(2 if key == "screen" else 1)
-        expect(source).to_be_in_viewport(ratio=0.95)
-        expect(result).to_be_in_viewport(ratio=0.95)
-        left, right = source.bounding_box(), result.bounding_box()
-        assert abs(left["x"] + left["width"] - right["x"]) < 1
-        assert abs(left["y"] - right["y"]) < 1 and left["height"] == right["height"]
         form = source.locator(".utility-task-form")
         pad = source.locator(".utility-image-pad").last.bounding_box()
         assert form.bounding_box()["y"] >= pad["y"] + pad["height"]
         heading = "其他输入与设置" if zh else "Other inputs and settings"
-        expect(form.get_by_role("heading", name=heading, exact=True)).to_be_in_viewport()
+        expect(form.get_by_role("heading", name=heading, exact=True)).to_be_visible()
         assert source.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
-        run = result.locator(".utility-run-controls button[type=submit]")
+        run = input_page.locator(".utility-run-controls button[type=submit]")
+        run.scroll_into_view_if_needed()
         expect(run).to_be_in_viewport()
         assert run.evaluate("node => node.form.closest('.utility-task-form') !== null")
+        assert run.bounding_box()["y"] >= form.bounding_box()["y"] + form.bounding_box()["height"]
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        capture = evidence / key
+        capture.mkdir(exist_ok=True)
+        capture_utility_space(page, tool, capture)
 
 
 @pytest.mark.parametrize(("language", "width", "height"), [
     ("en", 1001, 600),
     ("zh", 1440, 900),
 ])
-def test_utility_uses_the_workspace_for_the_accepted_result(
+def test_utility_switches_to_the_accepted_result_page(
     tmp_path, monkeypatch, language, width, height,
 ):
     zh = language == "zh"
@@ -103,7 +107,7 @@ def test_utility_uses_the_workspace_for_the_accepted_result(
         before = page.request.get(power).json()
         page.goto(f"{base}/#view=utilities")
         strip = page.locator(".utility-tabs")
-        verify_image_workspaces(page, strip, zh)
+        verify_image_workspaces(page, strip, zh, evidence)
         properties = "分子性质" if zh else "Molecular properties"
         strip.get_by_role("button", name=properties, exact=True).click()
         tool = page.locator('.utility-panel[data-utility="properties"]')
@@ -113,8 +117,14 @@ def test_utility_uses_the_workspace_for_the_accepted_result(
         file = tool.locator(".asset-picker select")
         expect(file.locator(f'option[value="{asset_id}"]')).to_have_count(1)
         file.select_option(asset_id)
+        review = tool.locator(".molecular-input-review")
+        expect(review.locator(".molecule-image")).to_have_attribute(
+            "data-drawing-state", "ready", timeout=45000,
+        )
+        capture_input_review(page, review, evidence)
         run = tool.get_by_role("button", name="计算性质" if zh else "Calculate properties")
         expect(run).to_be_enabled(timeout=12000)
+        page.screenshot(path=evidence / "input-page.png", full_page=True)
         run.click()
         result = tool.get_by_role("region", name="本次结果" if zh else "Current results")
         heading = result.get_by_role("heading", name="结果" if zh else "Results", exact=True)
@@ -124,9 +134,16 @@ def test_utility_uses_the_workspace_for_the_accepted_result(
         download = "任务详情与下载" if zh else "Task details & downloads"
         link = result.get_by_role("link", name=download)
         expect(link).to_have_attribute("href", f"/#task={JOB}")
-        expect(run).to_be_visible()
+        expect(tool.locator(".utility-input-page")).to_be_hidden()
+        expect(run).to_have_count(0)
+        assert result.bounding_box()["width"] >= tool.bounding_box()["width"] - 26
         canvas = result.locator(".structure-workbench-view .molecule-image img").first
         expect(canvas).to_be_visible(timeout=35000)
+        structure = result.locator(".structure-workbench-view").bounding_box()
+        details = result.locator(".structure-workbench-details").bounding_box()
+        assert structure and details
+        assert details["y"] >= structure["y"] + structure["height"] - 1
+        assert abs(details["x"] - structure["x"]) <= 1
         canvas.scroll_into_view_if_needed()
         expect(canvas).to_be_in_viewport(ratio=0.9)
         assert canvas.evaluate(
@@ -142,12 +159,16 @@ def test_utility_uses_the_workspace_for_the_accepted_result(
         result.get_by_role("button", name="编辑输入" if zh else "Edit inputs").press("Enter")
         expect(inputs).to_be_focused()
         expect(file).to_have_value(asset_id)
-        expect(tool.locator(".utility-result-pane")).to_be_in_viewport(ratio=0.95)
         paste = "粘贴截图" if zh else "Paste screenshot"
         expect(tool.get_by_role("button", name=paste)).to_be_visible()
-        expect(result).to_be_visible()
+        expect(result).to_have_count(0)
         strip.get_by_role("button", name="ADMET 预测" if zh else "ADMET prediction").click()
         strip.get_by_role("button", name=properties, exact=True).click()
+        expect(file).to_have_value(asset_id)
+        view = tool.get_by_role(
+            "button", name="查看本次结果" if zh else "View current results", exact=True,
+        )
+        view.click()
         expect(result).to_be_visible()
         result.get_by_role("button", name="编辑输入" if zh else "Edit inputs").click()
         tool.get_by_role(
@@ -156,8 +177,8 @@ def test_utility_uses_the_workspace_for_the_accepted_result(
             ),
         ).check()
         tool.get_by_role("textbox", name="SMILES", exact=True).fill("c1ccccc1")
-        expect(result.locator(".properties-results")).to_have_count(0)
-        expect(tool.locator(".utility-result-empty")).to_be_visible()
+        expect(result).to_have_count(0)
+        expect(view).to_have_count(0)
         tool.get_by_role("button", name="新建任务" if zh else "New task").click()
         expect(tool.locator(".utility-image-pad")).to_be_focused()
         strip.get_by_role("button", name="ADMET 预测" if zh else "ADMET prediction").click()

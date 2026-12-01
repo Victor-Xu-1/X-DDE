@@ -291,10 +291,8 @@ it("keeps a follow-up screenshot and its pending submission separate from the pa
     await screen.findByRole("region", { name: "Current results" }),
   ).toBeVisible();
   const result = screen.getByRole("region", { name: "Current results" });
-  const parentPower = within(
-    screen.getByRole("region", { name: "Image input" }),
-  ).getByRole("switch", { name: "DECIMER" });
-  await waitFor(() => expect(parentPower).toBeEnabled());
+  const parentInput = document.querySelector(".utility-input-page")!;
+  expect(parentInput).not.toBeVisible();
   const followupSource = result.querySelector(".utility-image-entry");
   expect(followupSource).toBeTruthy();
   paste(followupSource!);
@@ -306,21 +304,17 @@ it("keeps a follow-up screenshot and its pending submission separate from the pa
   });
   expect(followup).toBeEnabled();
   expect(submit).toHaveBeenCalledOnce();
+  await userEvent.click(screen.getByRole("button", { name: "Edit inputs" }));
+  expect(result).not.toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "View current results" }));
+  expect(result).toBeVisible();
+  expect(followup).toBeEnabled();
   await userEvent.click(followup);
   await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
   expect(screen.getByRole("button", { name: "New task" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Edit inputs" })).toBeDisabled();
-  expect(parentPower).toBeDisabled();
-  const parentInputs = within(
-    screen.getByRole("region", { name: "Task inputs" }),
-  );
-  const smiles = parentInputs.getByRole("radio", {
-    name: "Paste molecular structure text (SMILES)",
-  });
-  expect(smiles).toBeDisabled();
-  await userEvent.click(smiles);
-  await userEvent.click(parentPower);
-  expect(parentInputs.queryByRole("textbox", { name: "SMILES" })).toBeNull();
+  expect(parentInput.querySelector(".utility-task-fields")).toBeDisabled();
+  expect(screen.queryByRole("region", { name: "Task inputs" })).toBeNull();
   expect(result).toBeVisible();
   expect(powerChange).not.toHaveBeenCalled();
   view.rerender(

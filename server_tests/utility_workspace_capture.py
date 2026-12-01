@@ -9,34 +9,27 @@ from server_tests.publication_browser_helpers import export_figure, inspect_png
 
 
 def capture_utility_space(page, utility, evidence):
+    expect(utility.locator(".utility-image-pad").first).to_be_visible()
+    expect(utility.locator(".utility-run-controls .questionnaire-actions")).to_be_visible()
+    expect(utility.locator(".utility-result-page")).to_have_count(0)
     geometry = utility.evaluate("""panel => {
       const box = node => {
         const r = node.getBoundingClientRect();
         return {x: r.x, y: r.y, width: r.width, height: r.height, bottom: r.bottom};
       };
-      const form = panel.querySelector('.questionnaire');
-      const content = panel.closest('.studio-content');
-      const actions = form.querySelector('.questionnaire-actions');
-      const inputs = form.querySelector('.single-page-main');
-      const preview = form.querySelector('.single-page-preview');
-      const inputEnd = Math.max(...[...inputs.querySelectorAll('fieldset.single-page-field')]
-        .map(field => field.getBoundingClientRect().bottom));
-      return {panel: box(panel), form: box(form), actions: box(actions),
-        inputs: box(inputs), inputEnd, preview: box(preview), viewport: innerWidth,
-        content: box(content), fits: content.scrollHeight <= content.clientHeight + 1,
+      const page = panel.querySelector('.utility-input-page');
+      const image = page.querySelector('.utility-image-sources');
+      const inputs = page.querySelector('.utility-task-form');
+      const actions = page.querySelector('.utility-run-controls .questionnaire-actions');
+      return {page: box(page), actions: box(actions), inputs: box(inputs), image: box(image),
         actionsPosition: getComputedStyle(actions).position,
         pageOverflow: document.documentElement.scrollWidth > innerWidth + 1};
     }""")
-    assert geometry["form"]["width"] >= geometry["panel"]["width"] - 2, geometry
     assert geometry["actionsPosition"] == "static", geometry
     assert not geometry["pageOverflow"], geometry
-    if geometry["viewport"] >= 1100:
-        assert geometry["preview"]["x"] < geometry["inputs"]["x"], geometry
-        assert geometry["preview"]["width"] > geometry["inputs"]["width"] * 1.45, geometry
-        assert geometry["actions"]["x"] >= geometry["inputs"]["x"] - 1, geometry
-        assert geometry["actions"]["y"] - geometry["inputEnd"] <= 96, geometry
-    if geometry["fits"]:
-        assert geometry["actions"]["bottom"] <= geometry["content"]["bottom"] + 1, geometry
+    assert geometry["image"]["bottom"] <= geometry["inputs"]["y"] + 1, geometry
+    assert geometry["inputs"]["bottom"] <= geometry["actions"]["y"] + 1, geometry
+    assert geometry["actions"]["bottom"] <= geometry["page"]["bottom"] + 1, geometry
     (evidence / "utility-first-step-geometry.json").write_text(json.dumps(geometry, indent=2))
     page.screenshot(path=evidence / "utility-first-step.png", full_page=True)
 
@@ -69,7 +62,7 @@ def load_utility_template(page, utility, capability, language, evidence):
     inspect_pending = capability == "properties" and language == "en"
     if inspect_pending:
         # Utilities expose the input directly; images never require a Next step.
-        verify_image_cancel(page, utility.locator(".utility-task-fields"), evidence)
+        verify_image_cancel(page, utility.locator(".utility-image-sources"), evidence)
     heading = utility.locator(".single-page-main")
     previous = heading.bounding_box()
 
@@ -86,7 +79,7 @@ def load_utility_template(page, utility, capability, language, evidence):
         bounds = status.bounding_box()
         assert bounds and bounds["width"] <= 1 and bounds["height"] <= 1, bounds
         # Disabled fieldsets do not suppress div events. No image session may open.
-        fields.locator(".image-molecule-input:visible").first.evaluate("""node => {
+        utility.locator(".utility-image-pad:visible").first.evaluate("""node => {
           const data = new DataTransfer();
           data.items.add(new File(['pending-input-control'], 'pending.png',
             {type: 'image/png'}));

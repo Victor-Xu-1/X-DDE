@@ -111,7 +111,7 @@ it.each([
     "molecular_states",
   ],
 ] as const)(
-  "%s uses its real native form without Next, and shows its accepted result in place",
+  "%s switches from its real input form to a dedicated accepted-result page",
   async (tool, input, run, operation) => {
     vi.spyOn(client, "request").mockResolvedValue(asset);
     const send = vi.spyOn(client.api, "submit").mockImplementation(
@@ -130,6 +130,17 @@ it.each([
     expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
     expect(screen.getByRole("button", { name: run })).toBeDisabled();
     const start = screen.getByRole<HTMLButtonElement>("button", { name: run });
+    const source = screen.getByRole("region", { name: "Image input" });
+    const alternate = screen.getByRole("region", { name: "Task inputs" });
+    expect(source).toContainElement(alternate);
+    expect(
+      source
+        .querySelector(".utility-image-pad")!
+        .compareDocumentPosition(alternate),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(
+      screen.queryByRole("region", { name: "Current results" }),
+    ).toBeNull();
     expect(start.closest(".utility-run-controls")).toBeTruthy();
     expect(start.form).toBe(
       screen.getByRole("region", { name: "Task inputs" }).querySelector("form"),
@@ -147,22 +158,19 @@ it.each([
       expect.any(String),
     );
     const output = screen.getByRole("region", { name: "Current results" });
-    const source = screen.getByRole("region", { name: "Image input" });
-    const alternate = screen.getByRole("region", { name: "Task inputs" });
     expect(within(output).getByText("Native computed output")).toBeVisible();
-    expect(alternate).toContainElement(
-      screen.getByRole("button", { name: input }),
-    );
-    expect(source.parentElement).toContainElement(output);
-    expect(source).toContainElement(alternate);
-    const pad = source.querySelector(".utility-image-pad")!;
-    expect(pad.compareDocumentPosition(alternate)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(output).not.toContainElement(alternate);
+    expect(source).not.toBeVisible();
+    expect(alternate).not.toBeVisible();
+    expect(start).not.toBeVisible();
     await user.click(screen.getByRole("button", { name: "Edit inputs" }));
     expect(alternate).toHaveFocus();
-    expect(output).toBeVisible();
+    expect(screen.getByText("Actual input structure")).toBeVisible();
+    expect(output).not.toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "View current results" }),
+    );
+    expect(screen.getByRole("heading", { name: "Results" })).toHaveFocus();
+    expect(source).not.toBeVisible();
     expect(send).toHaveBeenCalledOnce();
     expect(document.querySelector("form form")).toBeNull();
   },
@@ -184,15 +192,18 @@ it("withdraws the result action when the edited inputs no longer match its task"
     screen.getByRole("button", { name: "Calculate properties" }),
   );
   await user.click(screen.getByRole("button", { name: "Edit inputs" }));
-  expect(screen.getByText("Native computed output")).toBeVisible();
+  expect(screen.getByText("Native computed output")).not.toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "View current results" }),
+  ).toBeVisible();
   await user.click(
     screen.getByRole("radio", {
       name: "Paste molecular structure text (SMILES)",
     }),
   );
   await user.type(screen.getByRole("textbox", { name: "SMILES" }), "c1ccccc1");
-  expect(screen.queryByText("Native computed output")).not.toBeInTheDocument();
+  expect(screen.getByText("Native computed output")).not.toBeVisible();
   expect(
-    screen.getByText("Results appear here after you run the tool."),
-  ).toBeVisible();
+    screen.queryByRole("button", { name: "View current results" }),
+  ).toBeNull();
 });

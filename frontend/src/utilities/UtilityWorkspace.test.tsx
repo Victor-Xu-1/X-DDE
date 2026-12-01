@@ -5,6 +5,8 @@ import { UtilityWorkspace } from "./UtilityWorkspace";
 import { navigationItems } from "../studio/navigation-model";
 import type { Job } from "../types";
 
+const acceptedJob = { id: "accepted", status: "queued" } as Job;
+
 vi.mock("./ImageRecognition", () => ({
   ImageRecognition: () => <input aria-label="Image editing" />,
 }));
@@ -23,7 +25,7 @@ vi.mock("../admet/AdmetForm", () => ({
   }) => (
     <>
       <input aria-label={focus === "brain" ? "Brain input" : "ADMET input"} />
-      <button onClick={() => onCreated({ id: "accepted" } as Job)}>
+      <button onClick={() => onCreated(acceptedJob)}>
         Accept task
       </button>
     </>
@@ -97,7 +99,7 @@ it("restarts only the submitted tool while preserving other unfinished work", as
   await user.click(screen.getByRole("button", { name: "ADMET prediction" }));
   await user.type(screen.getByLabelText("ADMET input"), "first task");
   await user.click(screen.getByRole("button", { name: "Accept task" }));
-  expect(accepted).toHaveBeenCalledWith({ id: "accepted" });
+  expect(accepted).toHaveBeenCalledWith(acceptedJob);
   await user.click(screen.getByRole("button", { name: "New task" }));
   expect(screen.getByLabelText("ADMET input")).toHaveValue("");
   await user.click(
