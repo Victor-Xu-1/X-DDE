@@ -1560,12 +1560,13 @@ UTILITY_RESULT_DESKTOP_FILES = {
     "frontend/src/utilities/UtilitySinglePage.test.tsx",
     "frontend/src/utilities/UtilityTask.test.tsx",
     "frontend/src/utilities/UtilityTask.tsx",
+    "frontend/src/utilities/UtilityWorkspace.test.tsx",
     "frontend/src/utilities/utility-review-workspace.css",
     "server_tests/molecular_review_capture.py",
     "server_tests/test_utility_result_desktop.py",
     "server_tests/utility_workspace_capture.py",
 }
-UTILITY_RESULT_DESKTOP_DIFF = "3dbf92b9494255a653e655ad25495e362e5835bbae1ebef650b986203faa3a0e"
+UTILITY_RESULT_DESKTOP_DIFF = "7ab885664e32f2d1d5cad371e6d7738f2dce716671e2b043e9822c7a1546a022"
 RESULT_HANDOFF_DESKTOP_FILES = {
     "frontend/src/App.tsx",
     "frontend/src/App.test.tsx",
