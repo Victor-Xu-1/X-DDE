@@ -369,6 +369,15 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
                 ).fetchone():
                     raise HTTPException(422, "Selected project does not exist.")
 
+    def require_pk_enabled(tasks):
+        controls = app.state.runtime_controls
+        if (
+            controls is not None
+            and "protac_pk" not in controls.enabled
+            and any(task.operation == "protac_pk_predict" for task in tasks)
+        ):
+            raise HTTPException(409, "Enable EGFR-PROPK in Backend controls before submitting.")
+
     async def enqueue(value: TaskRequest, key: UUID, parent: str | None = None):
         try:
             existing = store.existing_submission(value, str(key), parent)
@@ -377,6 +386,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         if existing is not None:
             return existing
         await preflight(value)
+        require_pk_enabled((value,))
         try:
             return store.create(value, str(key), settings.max_pending, settings.max_jobs, parent)
         except ConflictError as exc:
@@ -396,6 +406,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
             return existing
         for task in value.tasks:
             await preflight(task)
+        require_pk_enabled(value.tasks)
         try:
             return store.create_batch(
                 value.tasks, idempotency_key, settings.max_pending, settings.max_jobs

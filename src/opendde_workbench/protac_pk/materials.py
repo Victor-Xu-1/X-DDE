@@ -97,12 +97,21 @@ def record_csv_row(groups, row, line):
     record = groups.setdefault(identifier, TextRecord(label, smiles))
     if record.smiles != smiles:
         raise ValueError(f"CSV row {line}: one compound ID refers to multiple structures.")
+    has_curve = any(row.get(key) for key in CURVE_COLUMNS)
+    has_pk = any(row.get(key) for key in MEASUREMENTS if key.startswith(("iv_", "po_")))
+    if has_curve or has_pk:
+        species = row.get("species", "").casefold()
+        matrix = row.get("matrix", "").casefold()
+        if species not in {"mouse", "mus musculus"} or matrix != "plasma":
+            raise ValueError(
+                f"CSV row {line}: in-vivo measurements require species=mouse and matrix=plasma."
+            )
     for key in MEASUREMENTS:
         if row.get(key):
             value = numeric(row[key], key, line)
             if record.observations.setdefault(key, value) != value:
                 raise ValueError(f"CSV row {line}: conflicting values for {key}.")
-    if not any(row.get(key) for key in CURVE_COLUMNS):
+    if not has_curve:
         return
     if not all(row.get(key) for key in CURVE_COLUMNS):
         raise ValueError(

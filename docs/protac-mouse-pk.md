@@ -18,7 +18,7 @@ Scores are the outputs of the [published EGFR-PROPK weights](https://github.com/
 
 Use the downloadable header template. The only required column for structure prediction is `smiles`. Add `compound_id` to distinguish entries that share a structure. Summary columns use the units in their names. HLM and MLM represent percentage remaining at 60 minutes. Enter IV and PO summary data using the labeled 1 mg/kg IV and 10 mg/kg PO regimens.
 
-For each measured curve point add `route`, `dose_mg_kg`, `time_h` and `concentration_ng_ml`. Repeat the same compound ID and SMILES across time points. The accepted routes and doses are `IV,1` and `PO,10`. One series per compound and route can contain up to 200 distinct times. Blank measurements stay blank. Imported measurements are shown separately from model estimates and retain the original CSV identity.
+For every row with in-vivo summary measurements or curve points, declare `species=mouse` and `matrix=plasma`. For each measured curve point add `route`, `dose_mg_kg`, `time_h` and `concentration_ng_ml`. Repeat the same compound ID and SMILES across time points. The accepted routes and doses are `IV,1` and `PO,10`. One series per compound and route can contain up to 200 distinct times. Blank measurements stay blank. Imported measurements are shown separately from model estimates and retain the original CSV identity.
 
 ## Prepare the optional runtime
 

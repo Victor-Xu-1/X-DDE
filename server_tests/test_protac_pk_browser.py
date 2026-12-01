@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 from time import monotonic, sleep
+from uuid import uuid4
 
 import pytest
 from playwright.sync_api import expect, sync_playwright
@@ -37,6 +38,8 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
         page.get_by_role("button", name="使用此模板" if zh else "Use this template").click()
         run = page.get_by_role("button", name="预测小鼠药代" if zh else "Predict mouse PK")
         expect(run).to_be_disabled()
+        if not zh:
+            assert_api_rejects_disabled_backend(page, base)
         page.screenshot(path=evidence / f"{language}-{width}-input.png")
         switch.click()
         expect(switch).to_have_attribute("aria-checked", "true", timeout=30000)
@@ -66,6 +69,21 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
         page.screenshot(path=evidence / f"{language}-{width}-result.png")
         browser.close()
     assert not errors, errors
+
+
+def assert_api_rejects_disabled_backend(page, base):
+    session = page.request.get(base + "/api/session").json()
+    task = {"operation": "protac_pk_predict", "smiles": "CCO"}
+    for path, data in (("/api/jobs", task), ("/api/batches", {"tasks": [task]})):
+        response = page.request.post(
+            base + path,
+            data=data,
+            headers={
+                "Idempotency-Key": str(uuid4()),
+                "X-Workbench-CSRF": session["csrf_token"],
+            },
+        )
+        assert response.status == 409, response.text()
 
 
 def submit_pk(page, base, run):
@@ -113,11 +131,11 @@ def test_browser_accepts_text_sources_and_displays_uploaded_curves(source):
         else:
             # Test-only measurements exercise the graph and are never saved as a research example.
             content = (
-                "compound_id,smiles,po_f_pct,route,dose_mg_kg,time_h,concentration_ng_ml\n"
-                f"CSV integration fixture,{smiles},23,IV,1,0.5,120\n"
-                f"CSV integration fixture,{smiles},,IV,1,3,32\n"
-                f"CSV integration fixture,{smiles},,PO,10,1,27\n"
-                f"CSV integration fixture,{smiles},,PO,10,3,20\n"
+                "compound_id,smiles,po_f_pct,species,matrix,route,dose_mg_kg,time_h,concentration_ng_ml\n"
+                f"CSV integration fixture,{smiles},23,mouse,plasma,IV,1,0.5,120\n"
+                f"CSV integration fixture,{smiles},,mouse,plasma,IV,1,3,32\n"
+                f"CSV integration fixture,{smiles},,mouse,plasma,PO,10,1,27\n"
+                f"CSV integration fixture,{smiles},,mouse,plasma,PO,10,3,20\n"
             )
             page.get_by_label("Upload Molecule and PK CSV").set_input_files(
                 {

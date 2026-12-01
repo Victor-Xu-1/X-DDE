@@ -26,8 +26,8 @@ export function ProtacPkCurve({
         <h3>{zh ? "暂无药时曲线" : "No concentration–time data"}</h3>
         <p>
           {zh
-            ? "导入包含给药途径、剂量、时间和实测浓度的 CSV 后，可在这里比较 IV 与 PO 曲线。当前模型未发布曲线权重。"
-            : "Import a CSV with route, dose, time and measured concentration to compare IV and PO curves. The current model has no released curve weights."}
+            ? "导入含小鼠血浆实测浓度、给药途径、剂量和时间的 CSV 后，可在这里比较 IV 与 PO 曲线。当前模型未发布曲线权重。"
+            : "Import a CSV with route, dose, time and measured mouse plasma concentration to compare IV and PO curves. The current model has no released curve weights."}
         </p>
       </section>
     );

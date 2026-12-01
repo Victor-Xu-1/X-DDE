@@ -49,6 +49,8 @@ export const csvColumns = [
   "compound_id",
   "smiles",
   ...endpoints.map(([key]) => key),
+  "species",
+  "matrix",
   "route",
   "dose_mg_kg",
   "time_h",

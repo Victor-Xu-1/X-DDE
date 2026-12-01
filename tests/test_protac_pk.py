@@ -69,16 +69,18 @@ def test_pasted_smiles_is_a_distinct_snapshot_without_required_assets():
 
 def test_csv_preserves_summary_values_and_sorted_route_specific_observations():
     csv = (
-        b"compound_id,SMILES,po_f_pct,route,dose_mg_kg,time_h,concentration_ng_ml\n"
-        b"X,c1ccccc1,5,PO,10,4,1\n"
-        b"X,c1ccccc1,,IV,1,0.25,18\n"
-        b"X,c1ccccc1,,PO,10,1,7\n"
+        b"compound_id,SMILES,po_f_pct,species,matrix,route,dose_mg_kg,time_h,concentration_ng_ml\n"
+        b"X,c1ccccc1,5,mouse,plasma,PO,10,4,1\n"
+        b"X,c1ccccc1,,mouse,plasma,IV,1,0.25,18\n"
+        b"X,c1ccccc1,,mouse,plasma,PO,10,1,7\n"
     )
     (record,) = read_csv(csv)
     assert record.observations == {"po_f_pct": 5}
     assert record.curves == {"IV": [(0.25, 18)], "PO": [(1, 7), (4, 1)]}
     for changed in (
         csv.replace(b"PO,10", b"PO,1"),
+        csv.replace(b"mouse,plasma", b"rat,whole blood"),
+        csv.replace(b"mouse,plasma", b"mouse,"),
         csv.replace(b",4,1", b",1,1"),
         csv.replace(b",4,1", b",4,NaN"),
         csv.replace(b"X,c1ccccc1,,", b"X,C1CCCCC1,,", 1),
