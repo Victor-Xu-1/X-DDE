@@ -76,10 +76,8 @@ def submit_score(page, base, pair, root, submissions, before):
     )
     before.add(added[0]["id"])
     page.get_by_role("button", name="Backend controls", exact=True).click()
-    page.get_by_role("switch", name="GNINA", exact=True).click()
-    expect(page.get_by_role("switch", name="GNINA", exact=True)).to_have_attribute(
-        "aria-checked", "false"
-    )
+    switch.click()
+    expect(switch).to_have_attribute("aria-checked", "false")
     page.get_by_role("button", name="Close backend panel", exact=True).click()
     assert not any(
         row["enabled"]

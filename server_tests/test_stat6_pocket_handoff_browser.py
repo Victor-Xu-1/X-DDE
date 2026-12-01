@@ -20,13 +20,13 @@ WARHEAD = (
 FIXTURE_NAME = "STAT6 user warhead handoff fixture.sdf"
 
 
-def assert_pocket_desktop_rail(workspace, width):
+def assert_pocket_desktop_rail(workspace, width, height):
     view = workspace.locator(".structure-workbench-view").bounding_box()
     details = workspace.locator(".structure-workbench-details").bounding_box()
     assert view and details
     assert view["x"] + view["width"] <= details["x"]
     assert view["width"] > details["width"]
-    if width >= 1180:
+    if width >= 1080 or height <= 719:
         navigation = workspace.locator(".structure-workbench-toolbar").bounding_box()
         assert navigation and abs(view["y"] - navigation["y"]) <= 2
         assert abs(navigation["x"] - details["x"]) <= 2
@@ -68,7 +68,7 @@ def test_saved_stat6_canvas_leads_pocket_results(width, height, visible):
         details = workspace.locator(".structure-workbench-details").bounding_box()
         assert view and details
         if width > 1000:
-            assert_pocket_desktop_rail(workspace, width)
+            assert_pocket_desktop_rail(workspace, width, height)
         else:
             assert view["y"] + view["height"] <= details["y"]
         assert not page.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
@@ -159,10 +159,14 @@ def test_fixed_stat6_pocket_handoff_reaches_exact_downstream_reviews(language, w
         expect(selected).to_contain_text(str(site["probability"]))
         expect(selected).to_contain_text(str(site["score"]))
         dock = selected.get_by_role(
-            "button", name=label("Explore poses in this pocket", "探索这个口袋的结合模式"), exact=True
+            "button",
+            name=label("Explore poses in this pocket", "探索这个口袋的结合模式"),
+            exact=True,
         )
         generate = selected.get_by_role(
-            "button", name=label("Generate molecules in this pocket", "用这个口袋生成分子"), exact=True
+            "button",
+            name=label("Generate molecules in this pocket", "用这个口袋生成分子"),
+            exact=True,
         )
         if zh:
             details_jump = strip.get_by_role("button", name="口袋详情", exact=True)

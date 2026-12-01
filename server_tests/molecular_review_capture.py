@@ -47,8 +47,7 @@ def capture_input_review(page, review, evidence):
         assert unobscured, "The review actions or header obscure the environment recheck"
         page.screenshot(path=evidence / "input-review-controls-viewport.png")
     review.evaluate("""review => {
-      const form = review.closest('.questionnaire');
-      for (let node = form?.parentElement; node; node = node.parentElement)
+      for (let node = review.parentElement; node; node = node.parentElement)
         node.scrollTo({top: 0, left: 0, behavior: 'instant'});
       window.scrollTo({top: 0, left: 0, behavior: 'instant'});
     }""")
@@ -57,8 +56,8 @@ def capture_input_review(page, review, evidence):
         const box = element.getBoundingClientRect();
         return {x: box.x, y: box.y, width: box.width, height: box.height};
       };
-      const form = node.closest('.questionnaire');
-      const actions = form.querySelector('.questionnaire-actions');
+      const workspace = node.closest('.utility-review-workspace');
+      const actions = workspace.querySelector('.utility-run-controls .questionnaire-actions');
       const select = node.querySelector('.molecule-drawing-style select');
       const style = getComputedStyle(select);
       const context = document.createElement('canvas').getContext('2d');

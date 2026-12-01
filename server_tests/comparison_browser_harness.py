@@ -50,14 +50,11 @@ def verify_browser(state, job_id, result, evidence):
                     exact=True,
                 ).fill("伙伴" if zh else "Partner")
                 row = table.get_by_role("row").nth(1)
-                table.get_by_role(
-                    "columnheader", name="位移（Å）" if zh else "Displacement (Å)", exact=True
-                ).scroll_into_view_if_needed()
-                expect(
-                    table.get_by_role(
-                        "columnheader", name="位移（Å）" if zh else "Displacement (Å)", exact=True
-                    ).get_by_role("button")
-                ).to_be_in_viewport(ratio=1)
+                displacement = table.get_by_role(
+                    "columnheader", name="位移（Å）" if zh else "Δ (Å)", exact=True
+                ).get_by_role("button")
+                displacement.scroll_into_view_if_needed()
+                expect(displacement).to_be_in_viewport(ratio=1)
                 for title in ("参照", "比较") if zh else ("Reference", "Comparison"):
                     expect(
                         table.get_by_role("columnheader", name=title, exact=True).get_by_role(

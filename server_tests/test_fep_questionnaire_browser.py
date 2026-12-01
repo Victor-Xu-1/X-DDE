@@ -158,12 +158,23 @@ def test_native_fep_file_deadline_retry_paging_and_exact_review(tmp_path, langua
             const fieldset = selection.closest('fieldset');
             const content = selection.getBoundingClientRect();
             const actions = node.querySelector('.questionnaire-actions').getBoundingClientRect();
-            const clips = /auto|scroll|hidden|clip/.test(getComputedStyle(fieldset).overflowY);
-            const visibleBottom = clips
-                ? Math.min(content.bottom, fieldset.getBoundingClientRect().bottom)
+            const scrollable = /^(auto|scroll)$/.test(getComputedStyle(fieldset).overflowY);
+            const clipBottom = fieldset.getBoundingClientRect().top
+                + fieldset.clientTop + fieldset.clientHeight;
+            const clips = content.bottom > clipBottom + 1;
+            let reachable = !clips;
+            if (clips && scrollable && fieldset.scrollHeight > fieldset.clientHeight) {
+                const earlier = fieldset.scrollTop;
+                fieldset.scrollTop = fieldset.scrollHeight;
+                reachable = selection.getBoundingClientRect().bottom <= clipBottom + 1;
+                fieldset.scrollTop = earlier;
+            }
+            const visibleBottom = scrollable
+                ? Math.min(content.bottom, clipBottom)
                 : content.bottom;
-            return {contentBottom:visibleBottom, actionsTop:actions.top};
+            return {contentBottom:visibleBottom, actionsTop:actions.top, reachable};
         }""")
+        assert geometry["reachable"]
         assert geometry["actionsTop"] >= geometry["contentBottom"] - 1
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         page.screenshot(path=evidence / "selected-records.png", full_page=True)

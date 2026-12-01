@@ -62,10 +62,10 @@ def review_index_example(page, base, language, evidence):
     page.get_by_role("button", name="CHEMBL458325", exact=True).click()
     expect(inspector.get_by_role("heading", name="CHEMBL458325", exact=True)).to_be_visible()
     ready_structure(page, zh)
+    download = inspector.get_by_role("link", name="下载 MOL" if zh else "Download MOL", exact=True)
+    expect(download).to_have_attribute("title", "原始构象 MOL" if zh else "Original conformer MOL")
     with page.expect_download() as transfer:
-        inspector.get_by_role(
-            "link", name="原始构象 MOL" if zh else "Original conformer MOL", exact=True
-        ).click()
+        download.click()
     original = evidence / "CHEMBL458325-index-native.mol"
     transfer.value.save_as(original)
     assert hashlib.sha256(original.read_bytes()).hexdigest() == (
