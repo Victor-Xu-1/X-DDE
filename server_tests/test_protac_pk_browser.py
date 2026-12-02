@@ -75,9 +75,7 @@ def test_browser_runs_mouse_pk_from_the_loaded_template(language, width):
         page.get_by_role("button", name="查看本次结果" if zh else "View current results").click()
         expect(result).to_be_visible()
         result.get_by_role("tab", name="药时曲线" if zh else "Concentration–time").click()
-        expect(
-            result.get_by_text("暂无药时曲线" if zh else "No concentration–time data", exact=True)
-        ).to_be_visible()
+        expect(result.locator(".protac-pk-curve-empty")).to_have_count(2)
         result.get_by_role("tab", name="药代指标" if zh else "PK endpoints").click()
         download = result.get_by_role("link", name="下载 CSV" if zh else "Download CSV")
         csv = page.request.get(base + download.get_attribute("href"))
@@ -205,14 +203,16 @@ def test_browser_accepts_text_sources_and_displays_uploaded_curves(source):
             result = page.get_by_role("region", name="Mouse PK results")
             expect(result.locator('[data-pk-endpoint="po_f_pct"]')).to_contain_text("23")
             result.get_by_role("tab", name="Concentration–time").click()
-            expect(
-                result.get_by_text("Measured concentration–time curves", exact=True)
-            ).to_be_visible()
-            plot = result.locator(".js-plotly-plot")
-            expect(plot).to_be_visible(timeout=45000)
-            assert plot.evaluate("(node) => node.data.map(s => [s.x, s.y])") == [
-                [[0.5, 3], [120, 32]],
-                [[1, 3], [27, 20]],
-            ]
+            for route, time, concentration in (
+                ("IV · 1 mg/kg", [0.5, 3], [120, 32]),
+                ("PO · 10 mg/kg", [1, 3], [27, 20]),
+            ):
+                plot = result.get_by_role("region", name=route).locator(".js-plotly-plot")
+                expect(plot.locator(".scatterlayer .trace")).to_have_count(1, timeout=45000)
+                assert plot.evaluate("node => node.data.map(s => [s.x, s.y])") == [
+                    [time, concentration],
+                ]
+                assert plot.evaluate("node => node.data[0].mode") == "markers"
+                assert plot.evaluate("node => node.layout.xaxis.range[1]") >= 24
             page.screenshot(path=evidence / "csv-interactive-curves.png")
         browser.close()

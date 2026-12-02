@@ -1429,6 +1429,7 @@ jobs:
           src/utilities/ImageRecognition.test.tsx
           src/admet/AdmetResults.test.tsx src/admet/BrainScope.test.tsx
           src/admet/EndpointValue.test.tsx
+          src/protac-pk/pk-fit.test.ts
           src/utilities/ImageMoleculeInput.test.tsx src/utilities/ImageMoleculeInput.action.test.tsx
       - name: Verify the result workspace against a retained native utility result
         env:

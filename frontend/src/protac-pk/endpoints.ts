@@ -1,4 +1,5 @@
 import type { Language } from "../types";
+import type { ProtacPkRow } from "./types";
 
 export function formatPkValue(value: number, language: Language) {
   return value.toLocaleString(language === "zh" ? "zh-CN" : "en", {
@@ -9,19 +10,19 @@ export function formatPkValue(value: number, language: Language) {
 export const pkRoutes = [
   {
     id: "IV",
-    dose: "1 mg/kg",
+    dose: 1,
     color: "#235bb4",
-    dash: "solid",
     symbol: "circle",
   },
   {
     id: "PO",
-    dose: "10 mg/kg",
+    dose: 10,
     color: "#a53b79",
-    dash: "dash",
     symbol: "diamond",
   },
 ] as const;
+
+export type PkRoute = (typeof pkRoutes)[number];
 
 export const groups = [
   ["microsomes", "肝微粒体稳定性", "Microsomal stability"],
@@ -81,3 +82,20 @@ export const csvColumns = [
   "time_h",
   "concentration_ng_ml",
 ] as const;
+
+export function pkTimeWindow(
+  row: ProtacPkRow,
+  route: PkRoute["id"],
+  fitted?: number,
+) {
+  const key = route === "IV" ? "iv_t_half_h" : "po_t_half_h";
+  const endpoint = endpoints.find(([id]) => id === key);
+  const model = endpoint?.[5];
+  const estimate = model ? row.predictions[model + "_reference_value"] : null;
+  const halfLife = [estimate, row.observations?.[key], fitted].find(
+    (value): value is number =>
+      typeof value === "number" && value > 0 && Number.isFinite(value * 5),
+  );
+  const measuredHours = row.curves?.[route]?.map(([hour]) => hour) ?? [];
+  return Math.ceil(Math.max(24, (halfLife ?? 0) * 5, ...measuredHours));
+}
