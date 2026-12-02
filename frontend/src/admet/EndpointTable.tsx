@@ -64,6 +64,22 @@ export function EndpointTable({
       aria-label={zh ? "性质预测" : "Predicted properties"}
     >
       {category === "brain" && <BrainScope language={language} />}
+      {category === "brain" && (
+        <dl className="brain-key-endpoints">
+          {ordered.slice(0, 3).map((endpoint) => (
+            <div key={endpoint.id} data-brain-endpoint={endpoint.id}>
+              <dt>{endpointName(endpoint, zh)}</dt>
+              <dd>
+                <EndpointValue
+                  endpoint={endpoint}
+                  value={row.predictions[endpoint.id]}
+                  zh={zh}
+                />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className="admet-result-toolbar">
         <label className="field">
           {zh ? "结果分组" : "Result group"}

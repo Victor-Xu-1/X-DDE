@@ -1,3 +1,28 @@
+import type { Language } from "../types";
+
+export function formatPkValue(value: number, language: Language) {
+  return value.toLocaleString(language === "zh" ? "zh-CN" : "en", {
+    maximumSignificantDigits: 4,
+  });
+}
+
+export const pkRoutes = [
+  {
+    id: "IV",
+    dose: "1 mg/kg",
+    color: "#235bb4",
+    dash: "solid",
+    symbol: "circle",
+  },
+  {
+    id: "PO",
+    dose: "10 mg/kg",
+    color: "#a53b79",
+    dash: "dash",
+    symbol: "diamond",
+  },
+] as const;
+
 export const groups = [
   ["microsomes", "肝微粒体稳定性", "Microsomal stability"],
   ["iv", "静脉 · 1 mg/kg", "IV · 1 mg/kg"],

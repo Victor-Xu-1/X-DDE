@@ -146,6 +146,8 @@ on:
         value: ${{ jobs.scope.outputs.ligand_camera_only }}
       utility_only:
         value: ${{ jobs.scope.outputs.utility_only }}
+      utility_result_desktop_only:
+        value: ${{ jobs.scope.outputs.utility_result_desktop_only }}
       editor_drawing_only:
         value: ${{ jobs.scope.outputs.editor_drawing_only }}
       paired_figure_only:
@@ -1425,6 +1427,8 @@ jobs:
           src/guided/Questionnaire.test.tsx src/utilities/UtilityTask.test.tsx
           src/utilities/UtilityBrainSubmission.test.tsx
           src/utilities/ImageRecognition.test.tsx
+          src/admet/AdmetResults.test.tsx src/admet/BrainScope.test.tsx
+          src/admet/EndpointValue.test.tsx
           src/utilities/ImageMoleculeInput.test.tsx src/utilities/ImageMoleculeInput.action.test.tsx
       - name: Verify the result workspace against a retained native utility result
         env:
@@ -1441,6 +1445,10 @@ jobs:
             uv run --locked python server_tests/prepare_visual_components.py --components ketcher
           uv run --locked ruff check scripts/molecular-utility-scope.py tests/test_molecular_utility_scope.py server_tests/test_utility_result_desktop.py
           uv run --locked python -m pytest -x -q tests/test_molecular_utility_scope.py server_tests/test_utility_result_desktop.py
+      - name: Verify mouse PK result rendering with existing fixture data
+        run: |
+          uv run --locked ruff check server_tests/test_utility_pk_result_presentation.py
+          uv run --locked python -m pytest -x -q server_tests/test_utility_pk_result_presentation.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

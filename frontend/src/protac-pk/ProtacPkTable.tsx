@@ -1,13 +1,9 @@
 import type { Language } from "../types";
-import { endpoints, groups } from "./endpoints";
+import { endpoints, formatPkValue, groups } from "./endpoints";
 import type { ProtacPkRow } from "./types";
 
 function display(value: number | null | undefined, language: Language) {
-  return value == null
-    ? "—"
-    : value.toLocaleString(language === "zh" ? "zh-CN" : "en", {
-        maximumSignificantDigits: 4,
-      });
+  return value == null ? "—" : formatPkValue(value, language);
 }
 
 export function ProtacPkTable({
@@ -21,17 +17,19 @@ export function ProtacPkTable({
   const measured = Boolean(Object.keys(row.observations ?? {}).length);
   return (
     <>
-      <div className="table-scroll">
-        <table>
+      <div className="table-scroll pk-endpoint-table">
+        <table aria-label={zh ? "小鼠药代指标" : "Mouse PK endpoints"}>
           <thead>
             <tr>
               <th scope="col">{zh ? "指标" : "Endpoint"}</th>
               <th scope="col">{zh ? "模型参考值" : "Model estimate"}</th>
-              {measured && <th scope="col">{zh ? "实测" : "Measured"}</th>}
+              {measured && (
+                <th scope="col">{zh ? "导入实测" : "Imported measurement"}</th>
+              )}
             </tr>
           </thead>
           {groups.map(([group, cn, en]) => (
-            <tbody key={group}>
+            <tbody key={group} data-pk-group={group}>
               <tr className="pk-table-group">
                 <th scope="rowgroup" colSpan={measured ? 3 : 2}>
                   {zh ? cn : en}
@@ -57,6 +55,7 @@ export function ProtacPkTable({
                         </small>
                       </th>
                       <td
+                        data-present={estimated != null}
                         data-model-score={native ?? undefined}
                         title={
                           native == null
@@ -67,7 +66,9 @@ export function ProtacPkTable({
                         {display(estimated, language)}
                       </td>
                       {measured && (
-                        <td>{display(row.observations?.[key], language)}</td>
+                        <td data-present={row.observations?.[key] != null}>
+                          {display(row.observations?.[key], language)}
+                        </td>
                       )}
                     </tr>
                   );
@@ -76,11 +77,16 @@ export function ProtacPkTable({
           ))}
         </table>
       </div>
-      <p>
-        {zh
-          ? "模型参考值用 99 条公开记录换算。空白表示当前模型未提供该指标。STAT6 等其他靶点与分子胶的准确性尚未验证。"
-          : "Model estimates use a scale rebuilt from 99 public records. Dashes indicate endpoints outside the released model. Accuracy for other targets and molecular glues is unverified."}
-      </p>
+      <details className="pk-method">
+        <summary>
+          {zh ? "数值来源与适用范围" : "Data sources and model scope"}
+        </summary>
+        <p>
+          {zh
+            ? "模型参考值用 99 条公开记录换算。「—」表示该来源暂无数值。F%、AUC、Cmax 和药时曲线只能显示导入的数据。STAT6 等其他靶点与分子胶的预测准确性尚未验证。"
+            : "Model estimates use a scale rebuilt from 99 public records. A dash marks an unavailable value in that column. F%, AUC, Cmax and curves display imported data only. Accuracy for other targets and molecular glues is unverified."}
+        </p>
+      </details>
     </>
   );
 }

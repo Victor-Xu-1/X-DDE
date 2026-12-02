@@ -1,6 +1,6 @@
 # PROTAC mouse pharmacokinetics
 
-In **Small tools**, open **Mouse pharmacokinetics**. Paste or drop a structure image, paste one SMILES, or select SDF or CSV. A candidate set can contain up to 50 compounds. Enable EGFR-PROPK and select **Predict mouse PK**. The results show the submitted 2D structure, IV/PO and microsomal endpoints, an interactive concentration–time tab and CSV export. The same task and its history are available in **Properties and safety**.
+In **Small tools**, open **Mouse pharmacokinetics**. Paste or drop a structure image, paste one SMILES, or select SDF or CSV. A candidate set can contain up to 50 compounds. Enable EGFR-PROPK and select **Predict mouse PK**. The result opens on the IV, PO and microsomal endpoints. The summary shows the doses and the imported F% when available. Open **Concentration–time** to compare measured IV and PO samples or view their source table, and **Molecular structure** to inspect the submitted 2D drawing. Download the full table as CSV. The same task and its history are available in **Properties and safety**.
 
 The model runs on CPU for the lifetime of a task. The platform starts with the backend disabled. Turning the backend on permits submissions without preloading weights.
 

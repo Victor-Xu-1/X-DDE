@@ -17,7 +17,13 @@ concurrency:
   group: protac-pk-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  utility-scope:
+    uses: ./.github/workflows/molecular-utility-checks.yml
+    with:
+      scope_only: true
   native-pk:
+    needs: utility-scope
+    if: needs.utility-scope.outputs.utility_result_desktop_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
