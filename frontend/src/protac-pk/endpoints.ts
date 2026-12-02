@@ -10,13 +10,13 @@ export function formatPkValue(value: number, language: Language) {
 export const pkRoutes = [
   {
     id: "IV",
-    dose: "1 mg/kg",
+    dose: 1,
     color: "#235bb4",
     symbol: "circle",
   },
   {
     id: "PO",
-    dose: "10 mg/kg",
+    dose: 10,
     color: "#a53b79",
     symbol: "diamond",
   },
@@ -83,12 +83,16 @@ export const csvColumns = [
   "concentration_ng_ml",
 ] as const;
 
-export function pkTimeWindow(row: ProtacPkRow, route: PkRoute["id"]) {
+export function pkTimeWindow(
+  row: ProtacPkRow,
+  route: PkRoute["id"],
+  fitted?: number,
+) {
   const key = route === "IV" ? "iv_t_half_h" : "po_t_half_h";
   const endpoint = endpoints.find(([id]) => id === key);
   const model = endpoint?.[5];
   const estimate = model ? row.predictions[model + "_reference_value"] : null;
-  const halfLife = [estimate, row.observations?.[key]].find(
+  const halfLife = [estimate, row.observations?.[key], fitted].find(
     (value): value is number =>
       typeof value === "number" && value > 0 && Number.isFinite(value * 5),
   );

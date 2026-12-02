@@ -188,10 +188,14 @@
 .protac-pk-curve-empty h3 {
   margin: 0;
 }
-.pk-curve-note {
+.pk-curve-note,
+.pk-fit-caption {
   margin-block: 0 12px;
   color: var(--muted);
   font-size: 13px;
+}
+.pk-fit-caption {
+  margin-block: 6px 0;
 }
 .pk-curve-grid {
   display: grid;

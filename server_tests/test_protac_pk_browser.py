@@ -212,6 +212,7 @@ def test_browser_accepts_text_sources_and_displays_uploaded_curves(source):
                 assert plot.evaluate("node => node.data.map(s => [s.x, s.y])") == [
                     [time, concentration],
                 ]
+                assert plot.evaluate("node => node.data[0].mode") == "markers"
                 assert plot.evaluate("node => node.layout.xaxis.range[1]") >= 24
             page.screenshot(path=evidence / "csv-interactive-curves.png")
         browser.close()

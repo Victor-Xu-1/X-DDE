@@ -1,6 +1,7 @@
 """Exercise the PK display with the existing CSV integration measurement fixture."""
 
 import json
+from math import exp
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -58,8 +59,8 @@ def test_mouse_pk_rendering_preserves_csv_measurements(tmp_path, monkeypatch, wi
         result.get_by_role("tab", name="Concentration–time").click()
         iv = result.get_by_role("region", name="IV · 1 mg/kg", exact=True)
         po = result.get_by_role("region", name="PO · 10 mg/kg", exact=True)
-        inspect_plot(iv, [0.5, 3], [120, 32], [0, 30])
-        inspect_plot(po, [1, 3], [27, 20], [0, 40])
+        inspect_samples(iv, [0.5, 3], [120, 32], [0, 30])
+        inspect_samples(po, [1, 3], [27, 20], [0, 40])
         iv_box, po_box = iv.bounding_box(), po.bounding_box()
         if width == 1440:
             assert po_box["x"] >= iv_box["x"] + iv_box["width"] - 1
@@ -74,7 +75,7 @@ def test_mouse_pk_rendering_preserves_csv_measurements(tmp_path, monkeypatch, wi
         record.select_option("1")
         expect(f).to_contain_text("0%")
         result.get_by_role("tab", name="Concentration–time").click()
-        inspect_plot(iv, [35], [0], [0, 35], mode="markers")
+        inspect_samples(iv, [35], [0], [0, 35])
         expect(po).to_contain_text("Time window 0–24 h")
         expect(po.locator(".js-plotly-plot")).to_have_count(0)
         record.select_option("2")
@@ -83,18 +84,58 @@ def test_mouse_pk_rendering_preserves_csv_measurements(tmp_path, monkeypatch, wi
         expect(iv).to_contain_text("Time window 0–24 h")
         expect(po).to_contain_text("No observed concentrations for this route")
         expect(result.locator(".js-plotly-plot")).to_have_count(0)
+        record.select_option("3")
+        result.get_by_role("tab", name="Concentration–time").click()
+        validate_fit(iv, "IV")
+        validate_fit(po, "PO")
+        expect(po).to_contain_text("Fitted F")
+        page.screenshot(path=evidence / "fitted-curves.png", full_page=True)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         assert not writes
         browser.close()
 
 
-def inspect_plot(route, hours, concentrations, time_range, mode="lines+markers"):
+def inspect_samples(route, hours, concentrations, time_range):
     plot = route.locator(".js-plotly-plot")
     expect(plot.locator(".scatterlayer .trace")).to_have_count(1, timeout=45000)
     assert plot.evaluate(
-        "node => node.data.map(s => [s.x, s.y, s.mode, s.line.shape])"
-    ) == [[hours, concentrations, mode, "linear"]]
+        "node => node.data.map(s => [s.x, s.y, s.mode])"
+    ) == [[hours, concentrations, "markers"]]
     assert plot.evaluate("node => node.layout.xaxis.range") == time_range
+
+
+def validate_fit(region, route):
+    plot = region.locator(".js-plotly-plot")
+    expect(plot.locator(".scatterlayer .trace")).to_have_count(3, timeout=45000)
+    observed, fit, extrapolated = plot.evaluate("node => node.data")
+    assert observed["mode"] == "markers"
+    assert fit["line"]["dash"] == "solid" and len(fit["x"]) == 161
+    assert extrapolated["line"]["dash"] == "dot"
+    assert extrapolated["x"][0] == observed["x"][-1] == fit["x"][-1] == 24
+    assert extrapolated["x"][-1] == (30 if route == "IV" else 40)
+    assert extrapolated["y"][0] == fit["y"][-1]
+    model = fit["y"]
+    if route == "IV":
+        assert model[0] > model[len(model) // 4] > model[-1]
+    else:
+        assert model[0] == 0 and max(model) > max(model[0], model[-1])
+
+
+def reference_profiles():
+    """Analytical test data with independently specified rates and F."""
+    times = (0.083, 0.25, 0.5, 1, 2, 4, 8, 12, 24)
+    components = ((450, 2.8), (90, 0.18))
+    ka = 0.09
+    return {
+        "IV": [[time, sum(c * exp(-k * time) for c, k in components)] for time in times],
+        "PO": [
+            [time, sum(
+                0.30 * 10 * c * ka * (exp(-k * time) - exp(-ka * time)) / (ka - k)
+                for c, k in components
+            )]
+            for time in times
+        ],
+    }
 
 
 def fetch_pk_example(base):
@@ -137,4 +178,12 @@ def records():
             "curves": {"IV": [[35, 0]]},
         },
         {**base, "record": 2, "name": "Model-only display fixture"},
+        {
+            **base,
+            "record": 3,
+            "name": "Analytical model validation fixture",
+            "predictions": {"t0.5_10_reference_value": 8},
+            "observations": {"iv_t_half_h": 6},
+            "curves": reference_profiles(),
+        },
     ]

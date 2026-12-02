@@ -35,12 +35,13 @@ export function ProtacPkOverview({
       </section>
       {pkRoutes.map(({ id, dose }) => {
         const samples = row.curves?.[id]?.length ?? 0;
+        const regimen = dose + " mg/kg";
         return (
           <section
             key={id}
             className="pk-dose"
             data-route={id}
-            aria-label={id + " " + dose}
+            aria-label={id + " " + regimen}
           >
             <h3>
               {id}{" "}
@@ -54,7 +55,7 @@ export function ProtacPkOverview({
                     : "Oral"}
               </span>
             </h3>
-            <strong>{dose}</strong>
+            <strong>{regimen}</strong>
             <small>
               {samples > 0
                 ? zh

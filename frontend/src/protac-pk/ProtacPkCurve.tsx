@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import type { Data } from "plotly.js";
 import type { Language } from "../types";
 import { InteractivePlot } from "../presentation/plots/InteractivePlot";
@@ -8,6 +9,7 @@ import {
   type PkRoute,
 } from "./endpoints";
 import type { ProtacPkRow } from "./types";
+import { fitMousePk, type PkFit } from "./pk-fit";
 
 export function ProtacPkCurve({
   row,
@@ -18,16 +20,22 @@ export function ProtacPkCurve({
 }) {
   const zh = language === "zh";
   const hasSamples = pkRoutes.some(({ id }) => row.curves?.[id]?.length);
+  const fits = useMemo(() => fitMousePk(row.curves), [row.curves]);
+  const hasFit = Boolean(fits.IV || fits.PO);
   return (
     <div className="pk-curve">
       <p className="pk-curve-note">
-        {hasSamples
+        {hasFit
           ? zh
-            ? "标记为导入的实测采样点。虚线仅连接相邻采样点。"
-            : "Markers are imported measurements. Dotted lines only connect consecutive samples."
-          : zh
-            ? "导入含给药途径、剂量、采样时间和小鼠血浆浓度的 CSV 后可查看实测点。"
-            : "Import a CSV with route, dose, sample time and mouse plasma concentration to display observations."}
+            ? "点为导入实测；实线为拟合，末次采样后的虚线为外推。假设单次 IV 推注、PO 一阶吸收，按同一化合物共享处置参数。"
+            : "Points are imported measurements, solid lines are fits, and dashed tails extrapolate past the last sample. Assumes IV bolus, first-order oral absorption, and shared disposition."
+          : hasSamples
+            ? zh
+              ? "目前仅显示实测点。IV 拟合需要至少 3 个有效正浓度点；PO 还需至少 4 个正浓度点，覆盖峰前与峰后。"
+              : "Only observations are shown. An IV fit needs at least 3 positive concentrations. A PO fit also needs at least 4 positive samples bracketing the peak."
+            : zh
+              ? "导入含给药途径、剂量、采样时间和小鼠血浆浓度的 CSV 后可查看实测点。"
+              : "Import a CSV with route, dose, sample time and mouse plasma concentration to display observations."}
       </p>
       <div className="pk-curve-grid">
         {pkRoutes.map((route) => (
@@ -36,6 +44,10 @@ export function ProtacPkCurve({
             route={route}
             row={row}
             language={language}
+            fit={fits[route.id]}
+            waitingForOralFit={
+              route.id === "PO" && Boolean(fits.IV) && !fits.PO
+            }
           />
         ))}
       </div>
@@ -47,15 +59,19 @@ function PkRoutePlot({
   row,
   route: { id, dose, color, symbol },
   language,
+  fit,
+  waitingForOralFit,
 }: {
   row: ProtacPkRow;
   route: PkRoute;
   language: Language;
+  fit?: PkFit;
+  waitingForOralFit: boolean;
 }) {
   const zh = language === "zh";
   const points = row.curves?.[id] ?? [];
-  const title = id + " · " + dose;
-  const end = pkTimeWindow(row, id);
+  const title = id + " · " + dose + " mg/kg";
+  const end = pkTimeWindow(row, id, fit?.halfLife);
   const time = zh ? "时间 (h)" : "Time (h)";
   const concentration = zh
     ? "血浆浓度 (ng/mL)"
@@ -78,12 +94,11 @@ function PkRoutePlot({
   }
   const trace: Data = {
     type: "scatter",
-    mode: points.length > 1 ? "lines+markers" : "markers",
+    mode: "markers",
     name: title + (zh ? " · 实测" : " · Observed"),
     x: points.map(([hour]) => hour),
     y: points.map(([, value]) => value),
     customdata: points.map(([hour, value]) => [String(hour), String(value)]),
-    line: { shape: "linear", color, dash: "dot", width: 1.6 },
     marker: { color, symbol, size: 8, line: { color: "#fff", width: 1 } },
     hovertemplate:
       "%{fullData.name}<br>" +
@@ -92,11 +107,29 @@ function PkRoutePlot({
       concentration +
       ": %{customdata[1]}<extra></extra>",
   };
+  const last = Math.max(...points.map(([hour]) => hour));
+  const kind =
+    fit?.compartments === 2
+      ? zh
+        ? "双室拟合"
+        : "Two-compartment fit"
+      : zh
+        ? "单室拟合"
+        : "One-compartment fit";
+  const data = fit
+    ? [
+        trace,
+        profile(fit, 0, last, kind, color, false),
+        ...(end > last
+          ? [profile(fit, last, end, zh ? "外推" : "Extrapolated", color, true)]
+          : []),
+      ]
+    : [trace];
   return (
     <section className="pk-route-chart" aria-label={title}>
       <InteractivePlot
         title={title}
-        data={[trace]}
+        data={data}
         language={language}
         height={325}
         layout={{
@@ -117,6 +150,26 @@ function PkRoutePlot({
           margin: { l: 65, r: 15, t: 46, b: 54 },
         }}
       />
+      {fit && (
+        <p className="pk-fit-caption">
+          {zh ? "采样点拟合误差因子" : "Fit error factor on samples"}{" "}
+          {formatPkValue(fit.geometricError, language)}×
+          {fit.bioavailability != null && (
+            <>
+              {" "}
+              · {zh ? "拟合 F" : "Fitted F"}{" "}
+              {formatPkValue(fit.bioavailability * 100, language)}%
+            </>
+          )}
+        </p>
+      )}
+      {waitingForOralFit && (
+        <p className="pk-fit-caption">
+          {zh
+            ? "当前采样不足以约束口服峰值。"
+            : "The oral samples do not constrain a peak."}
+        </p>
+      )}
       <details className="pk-method">
         <summary>{zh ? "查看采样数据" : "View sampled concentrations"}</summary>
         <table className="pk-route-samples" aria-label={title}>
@@ -140,4 +193,33 @@ function PkRoutePlot({
       </details>
     </section>
   );
+}
+
+function profile(
+  fit: PkFit,
+  start: number,
+  end: number,
+  name: string,
+  color: string,
+  extrapolated: boolean,
+): Data {
+  const x = Array.from(
+    { length: 161 },
+    (_, index) => start + (end - start) * (index / 160) ** 2,
+  );
+  return {
+    type: "scatter",
+    mode: "lines",
+    name,
+    x,
+    y: x.map(fit.concentration),
+    line: {
+      color,
+      shape: "linear",
+      width: 2.4,
+      dash: extrapolated ? "dot" : "solid",
+    },
+    hovertemplate:
+      "%{fullData.name}<br>%{x:.4g} h · %{y:.4g} ng/mL<extra></extra>",
+  };
 }
