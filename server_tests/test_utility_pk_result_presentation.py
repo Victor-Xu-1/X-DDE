@@ -56,27 +56,45 @@ def test_mouse_pk_rendering_preserves_csv_measurements(tmp_path, monkeypatch, wi
         )
         page.screenshot(path=evidence / "endpoints.png", full_page=True)
         result.get_by_role("tab", name="Concentration–time").click()
-        plot = result.locator(".js-plotly-plot")
-        expect(plot.locator(".scatterlayer .trace")).to_have_count(2, timeout=45000)
-        assert plot.evaluate("node => node.data.map(s => [s.x, s.y, s.line.dash])") == [
-            [[0.5, 3], [120, 32], "solid"],
-            [[1, 3], [27, 20], "dash"],
-        ]
-        result.get_by_text("View sampled concentrations", exact=True).click()
-        expect(result.locator(".pk-sampling-tables table")).to_have_count(2)
+        iv = result.get_by_role("region", name="IV · 1 mg/kg", exact=True)
+        po = result.get_by_role("region", name="PO · 10 mg/kg", exact=True)
+        inspect_plot(iv, [0.5, 3], [120, 32], [0, 30])
+        inspect_plot(po, [1, 3], [27, 20], [0, 40])
+        iv_box, po_box = iv.bounding_box(), po.bounding_box()
+        if width == 1440:
+            assert po_box["x"] >= iv_box["x"] + iv_box["width"] - 1
+        else:
+            assert po_box["y"] >= iv_box["y"] + iv_box["height"] - 1
+        iv.get_by_text("View sampled concentrations", exact=True).click()
+        expect(iv.get_by_role("table")).to_be_visible()
+        expect(po.get_by_role("table")).to_be_hidden()
         page.screenshot(path=evidence / "curves.png", full_page=True)
 
         record = result.get_by_role("combobox", name="Molecule record")
         record.select_option("1")
         expect(f).to_contain_text("0%")
+        result.get_by_role("tab", name="Concentration–time").click()
+        inspect_plot(iv, [35], [0], [0, 35], mode="markers")
+        expect(po).to_contain_text("Time window 0–24 h")
+        expect(po.locator(".js-plotly-plot")).to_have_count(0)
         record.select_option("2")
         expect(f).to_contain_text("No measured value")
         result.get_by_role("tab", name="Concentration–time").click()
-        expect(result.get_by_text("No concentration–time data", exact=True)).to_be_visible()
+        expect(iv).to_contain_text("Time window 0–24 h")
+        expect(po).to_contain_text("No observed concentrations for this route")
         expect(result.locator(".js-plotly-plot")).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         assert not writes
         browser.close()
+
+
+def inspect_plot(route, hours, concentrations, time_range, mode="lines+markers"):
+    plot = route.locator(".js-plotly-plot")
+    expect(plot.locator(".scatterlayer .trace")).to_have_count(1, timeout=45000)
+    assert plot.evaluate(
+        "node => node.data.map(s => [s.x, s.y, s.mode, s.line.shape])"
+    ) == [[hours, concentrations, mode, "linear"]]
+    assert plot.evaluate("node => node.layout.xaxis.range") == time_range
 
 
 def fetch_pk_example(base):
@@ -107,9 +125,16 @@ def records():
             **base,
             "record": 0,
             "name": "CSV integration fixture",
-            "observations": {"po_f_pct": 23},
+            "observations": {"po_f_pct": 23, "iv_t_half_h": 6, "po_t_half_h": 2},
+            "predictions": {**base["predictions"], "t0.5_10_reference_value": 8},
             "curves": {"IV": [[0.5, 120], [3, 32]], "PO": [[1, 27], [3, 20]]},
         },
-        {**base, "record": 1, "name": "Zero F display fixture", "observations": {"po_f_pct": 0}},
+        {
+            **base,
+            "record": 1,
+            "name": "Zero F display fixture",
+            "observations": {"po_f_pct": 0},
+            "curves": {"IV": [[35, 0]]},
+        },
         {**base, "record": 2, "name": "Model-only display fixture"},
     ]

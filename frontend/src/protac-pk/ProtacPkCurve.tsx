@@ -1,7 +1,12 @@
 import type { Data } from "plotly.js";
 import type { Language } from "../types";
 import { InteractivePlot } from "../presentation/plots/InteractivePlot";
-import { formatPkValue, pkRoutes } from "./endpoints";
+import {
+  formatPkValue,
+  pkRoutes,
+  pkTimeWindow,
+  type PkRoute,
+} from "./endpoints";
 import type { ProtacPkRow } from "./types";
 
 export function ProtacPkCurve({
@@ -12,91 +17,127 @@ export function ProtacPkCurve({
   language: Language;
 }) {
   const zh = language === "zh";
-  const series = pkRoutes.flatMap((route) => {
-    const points = row.curves?.[route.id];
-    return points?.length ? [{ ...route, points }] : [];
-  });
-  if (!series.length) {
-    return (
-      <section className="protac-pk-curve-empty">
-        <h3>{zh ? "暂无药时曲线" : "No concentration–time data"}</h3>
-        <p>
-          {zh
-            ? "导入含给药途径、剂量、采样时间和小鼠血浆实测浓度的 CSV，即可查看对应曲线。"
-            : "Import a CSV with route, dose, sampling time and measured mouse plasma concentration to view the curves."}
-        </p>
-      </section>
-    );
-  }
+  const hasSamples = pkRoutes.some(({ id }) => row.curves?.[id]?.length);
+  return (
+    <div className="pk-curve">
+      <p className="pk-curve-note">
+        {hasSamples
+          ? zh
+            ? "标记为导入的实测采样点。虚线仅连接相邻采样点。"
+            : "Markers are imported measurements. Dotted lines only connect consecutive samples."
+          : zh
+            ? "导入含给药途径、剂量、采样时间和小鼠血浆浓度的 CSV 后可查看实测点。"
+            : "Import a CSV with route, dose, sample time and mouse plasma concentration to display observations."}
+      </p>
+      <div className="pk-curve-grid">
+        {pkRoutes.map((route) => (
+          <PkRoutePlot
+            key={route.id}
+            route={route}
+            row={row}
+            language={language}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PkRoutePlot({
+  row,
+  route: { id, dose, color, symbol },
+  language,
+}: {
+  row: ProtacPkRow;
+  route: PkRoute;
+  language: Language;
+}) {
+  const zh = language === "zh";
+  const points = row.curves?.[id] ?? [];
+  const title = id + " · " + dose;
+  const end = pkTimeWindow(row, id);
   const time = zh ? "时间 (h)" : "Time (h)";
   const concentration = zh
     ? "血浆浓度 (ng/mL)"
     : "Plasma concentration (ng/mL)";
-  const data: Data[] = series.map(
-    ({ id, dose, color, dash, symbol, points }) => ({
-      type: "scatter",
-      mode: "lines+markers",
-      name: id + " · " + dose,
-      x: points.map(([value]) => value),
-      y: points.map(([, value]) => value),
-      line: { color, dash, width: 2.8 },
-      marker: { color, symbol, size: 8, line: { color: "#fff", width: 1 } },
-      hovertemplate:
-        "%{fullData.name}<br>" +
-        time +
-        ": %{x:.4g}<br>" +
-        concentration +
-        ": %{y:.4g}<extra></extra>",
-    }),
-  );
+  if (!points.length) {
+    return (
+      <section className="protac-pk-curve-empty" aria-label={title}>
+        <h3>{title}</h3>
+        <p>
+          {zh
+            ? "暂无该途径实测浓度"
+            : "No observed concentrations for this route"}
+        </p>
+        <p className="pk-curve-note">
+          {zh ? "时间轴" : "Time window"} 0–
+          {end.toLocaleString(zh ? "zh-CN" : "en")} h
+        </p>
+      </section>
+    );
+  }
+  const trace: Data = {
+    type: "scatter",
+    mode: points.length > 1 ? "lines+markers" : "markers",
+    name: title + (zh ? " · 实测" : " · Observed"),
+    x: points.map(([hour]) => hour),
+    y: points.map(([, value]) => value),
+    customdata: points.map(([hour, value]) => [String(hour), String(value)]),
+    line: { shape: "linear", color, dash: "dot", width: 1.6 },
+    marker: { color, symbol, size: 8, line: { color: "#fff", width: 1 } },
+    hovertemplate:
+      "%{fullData.name}<br>" +
+      time +
+      ": %{customdata[0]}<br>" +
+      concentration +
+      ": %{customdata[1]}<extra></extra>",
+  };
   return (
-    <div className="pk-curve">
+    <section className="pk-route-chart" aria-label={title}>
       <InteractivePlot
-        title={zh ? "实测浓度–时间曲线" : "Measured concentration–time curves"}
-        data={data}
+        title={title}
+        data={[trace]}
         language={language}
-        height={340}
+        height={325}
         layout={{
           xaxis: {
-            title: { text: time, standoff: 10 },
+            title: { text: time },
+            range: [0, end],
             gridcolor: "#e7edf5",
             automargin: true,
           },
           yaxis: {
-            title: { text: concentration, standoff: 10 },
+            title: { text: concentration },
             gridcolor: "#e7edf5",
+            rangemode: "tozero",
             automargin: true,
           },
           legend: { orientation: "h", x: 0, y: 1.04, yanchor: "bottom" },
-          margin: { l: 68, r: 18, t: 52, b: 60 },
+          showlegend: true,
+          margin: { l: 65, r: 15, t: 46, b: 54 },
         }}
       />
       <details className="pk-method">
         <summary>{zh ? "查看采样数据" : "View sampled concentrations"}</summary>
-        <div className="pk-sampling-tables">
-          {series.map(({ id, dose, points }) => (
-            <table key={id}>
-              <caption>
-                {id} · {dose}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">{time}</th>
-                  <th scope="col">{concentration}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {points.map(([hour, value]) => (
-                  <tr key={hour}>
-                    <th scope="row">{formatPkValue(hour, language)}</th>
-                    <td>{formatPkValue(value, language)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ))}
-        </div>
+        <table className="pk-route-samples" aria-label={title}>
+          <thead>
+            <tr>
+              <th scope="col">{time}</th>
+              <th scope="col">{concentration}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {points.map(([hour, value]) => (
+              <tr key={hour}>
+                <th scope="row" title={String(hour)}>
+                  {formatPkValue(hour, language)}
+                </th>
+                <td title={String(value)}>{formatPkValue(value, language)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </details>
-    </div>
+    </section>
   );
 }

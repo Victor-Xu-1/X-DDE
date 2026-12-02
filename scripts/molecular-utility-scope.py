@@ -1555,24 +1555,14 @@ ALIGNED_COMPARISON_FILES = {
 }
 ALIGNED_COMPARISON_DIFF = "30709bb86b677931b8da5c0b16cf5ae6f2d4f166bc75cb947aa3a3e5fef93a63"
 UTILITY_RESULT_DESKTOP_FILES = {
-    ".github/workflows/molecular-utility-checks.yml",
-    ".github/workflows/protac-pk-checks.yml",
     "docs/protac-mouse-pk.md",
-    "frontend/src/admet/EndpointTable.tsx",
-    "frontend/src/admet/admet.css",
     "frontend/src/protac-pk/ProtacPkCurve.tsx",
-    "frontend/src/protac-pk/ProtacPkOverview.tsx",
-    "frontend/src/protac-pk/ProtacPkResults.tsx",
-    "frontend/src/protac-pk/ProtacPkTable.tsx",
     "frontend/src/protac-pk/endpoints.ts",
     "frontend/src/protac-pk/protac-pk.css",
-    "frontend/src/utilities/UtilityTask.tsx",
-    "frontend/src/utilities/UtilityTaskResult.tsx",
-    "frontend/src/utilities/utility-result-presentation.css",
     "server_tests/test_protac_pk_browser.py",
     "server_tests/test_utility_pk_result_presentation.py",
 }
-UTILITY_RESULT_DESKTOP_DIFF = "ae25e47e8394e583bee662b023bf80cdf9f1c571ed604f48b27309b27573fa96"
+UTILITY_RESULT_DESKTOP_DIFF = "3067a14d95c8be03ffb9d8d7cf8ba2c003694549feedd029079173bf35c84b3f"
 # This exact change set has its own native and browser workflow, including the
 # shared utility inputs. Other diffs still take their regular validation paths.
 MOUSE_PK_FILES = {
