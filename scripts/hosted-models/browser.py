@@ -14,7 +14,15 @@ with sync_playwright() as driver:
         if path == "key":
             state["configured"] = True
         elif path == "jobs" and req.method == "POST":
-            assert req.post_data_json == {"name": "demo", "sequence": "ACD"}
+            payload = req.post_data_json
+            assert payload["name"] == "demo"
+            assert payload["sequences"] == [
+                {"proteinChain": {"sequence": "ACD", "count": 1}},
+                {"proteinChain": {"sequence": "GHL", "count": 1}},
+                {"ligand": {"ligand": "CCO", "count": 1}},
+            ]
+            assert payload["N_sample"] == 5 and payload["N_step"] == 200
+            assert payload["model_seeds"] == [12, 42]
             assert req.headers["idempotency-key"]
             state["jobs"] = [job]
             return route.fulfill(json=job)
@@ -37,10 +45,19 @@ with sync_playwright() as driver:
     dialog.get_by_text("Verify and encrypt").click()
     expect(dialog.get_by_text("Check quota")).to_be_visible()
     dialog.get_by_label("Task name").fill("demo")
-    sequence = dialog.get_by_role("textbox", name="Single protein sequence")
+    sequence = dialog.get_by_role("textbox", name="Protein 1", exact=True)
     sequence.fill(">invalid")
     expect(submit).to_be_disabled()
     sequence.fill("a cd")
+    dialog.get_by_text("Protein–ligand", exact=True).click()
+    expect(dialog.get_by_role("textbox", name="Ligand · SMILES 2")).to_be_visible()
+    dialog.get_by_text("Protein–protein", exact=True).click()
+    dialog.get_by_role("textbox", name="Protein 2").fill("GHL")
+    expect(submit).to_be_enabled()
+    dialog.get_by_text("PROTAC ternary complex", exact=True).click()
+    expect(submit).to_be_disabled()
+    dialog.get_by_role("textbox", name="Ligand · SMILES 3").fill("CCO")
+    dialog.get_by_label("Seeds (1–5, comma separated)").fill("12, 42")
     with page.expect_response("**/structure?index=0", timeout=30000):
         submit.click()
     expect(dialog.get_by_text("Download original ZIP")).to_be_visible()

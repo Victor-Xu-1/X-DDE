@@ -1,3 +1,4 @@
+import { Prediction } from "./Prediction";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Language } from "../types";
@@ -22,16 +23,9 @@ export default function Models({
   const [active, select] = useState(""),
     [key, setKey] = useState(""),
     [quota, setQuota] = useState("");
-  const [name, setName] = useState(""),
-    [sequence, setSequence] = useState("");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const job = history.jobs.find((j) => j.id === active);
-  const cleaned = sequence.replace(/\s/g, "").toUpperCase();
-  const ready =
-    history.configured &&
-    !!name.trim() &&
-    /^[ACDEFGHIKLMNPQRSTVWY]+$/.test(cleaned);
   async function reload() {
     setHistory(await call<History>("jobs"));
   }
@@ -162,65 +156,26 @@ export default function Models({
             </button>
           )}
           {quota && <pre>{quota}</pre>}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!ready || busy) return;
-              void run(async () => {
+          <Prediction
+            language={language}
+            busy={busy}
+            connected={history.configured}
+            submit={(task) =>
+              run(async () => {
                 try {
                   const created = await call<Job>(
                     "jobs",
                     "POST",
-                    { name: name.trim(), sequence: cleaned },
+                    task,
                     crypto.randomUUID(),
                   );
                   select(created.id);
-                  setSequence("");
-                  setName("");
                 } finally {
                   await reload();
                 }
-              });
-            }}
-          >
-            <label>
-              {t("任务名称", "Task name")}
-              <input
-                maxLength={80}
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <label>
-              {t("单链蛋白序列", "Single protein sequence")} · {cleaned.length}{" "}
-              aa
-              <textarea
-                rows={5}
-                spellCheck={false}
-                placeholder="MKTAYIAKQRQISFVKSHFSRQ"
-                value={sequence}
-                onChange={(e) => setSequence(e.target.value)}
-              />
-            </label>
-            {cleaned && !/^[ACDEFGHIKLMNPQRSTVWY]+$/.test(cleaned) && (
-              <p>
-                {t(
-                  "仅输入标准氨基酸单字母序列，去掉 FASTA 标题。",
-                  "Use standard amino acids without FASTA headers.",
-                )}
-              </p>
-            )}
-            <p>
-              {t(
-                "提交将把名称和序列发送给 AnewFold，并消耗账户额度。结构预览会保存在私有站点。",
-                "Submission sends the name and sequence to AnewFold and consumes quota. Previews are stored on this private site.",
-              )}
-            </p>
-            <button className="model-submit" disabled={busy || !ready}>
-              {t("提交预测", "Submit prediction")}
-            </button>
-          </form>
+              })
+            }
+          />
         </div>
         <section>
           <h3>
@@ -246,7 +201,14 @@ export default function Models({
               >
                 <strong>{j.name}</strong>
                 <small>
-                  {new Date(j.created).toLocaleString()} · {j.length} aa
+                  {new Date(j.created).toLocaleString()} ·{" "}
+                  {j.entities
+                    ? j.entities +
+                      t(" 个条目", " entities") +
+                      " · " +
+                      j.length +
+                      t(" 个残基", " residues")
+                    : j.length + " aa"}
                 </small>
                 <span>{j.status}</span>
               </button>
@@ -257,6 +219,7 @@ export default function Models({
               <h3>
                 {job.name} · {job.status}
               </h3>
+              {job.model && <p>{job.model}</p>}
               {job.remote && <p>ID · {job.remote}</p>}
               {job.status === "Unconfirmed" && (
                 <p>

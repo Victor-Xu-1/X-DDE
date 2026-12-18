@@ -26,7 +26,7 @@
 }
 .model-grid {
   display: grid;
-  grid-template-columns: minmax(245px, 28%) minmax(0, 1fr);
+  grid-template-columns: minmax(350px, 43%) minmax(0, 1fr);
   gap: 28px;
 }
 .model-api :is(input, textarea, select, button:not(.viewer-panel *)) {
@@ -100,11 +100,90 @@
   min-height: 420px;
   margin-top: 12px;
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .model-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .model-api {
     padding: 0 14px 16px;
+  }
+}
+
+.af-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.af-form .af-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.af-row > label {
+  flex: 1 1 82px;
+  min-width: 0;
+}
+.af-form select {
+  display: block;
+  margin: 6px 0 12px;
+  width: 100%;
+  color: inherit;
+  background: var(--surface, Canvas);
+}
+.af-row > select {
+  width: auto;
+}
+.af-form input[type="checkbox"] {
+  display: inline;
+  width: auto;
+  margin: 0 6px 0 0;
+}
+.af-form .prediction-entity-card {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line, #ccc);
+  border-radius: 12px;
+}
+.af-form .prediction-entity-body {
+  min-width: 0;
+}
+.af-form .prediction-entity-body[hidden] {
+  display: none;
+}
+.af-form details {
+  margin: 10px 0;
+}
+.af-form details section {
+  margin: 8px 0;
+}
+.af-form pre {
+  max-height: 320px;
+  overflow: auto;
+}
+.model-grid > div {
+  min-width: 0;
+}
+.model-api .af-form .prediction-entity-toggle {
+  border: 0;
+  padding: 4px;
+}
+.af-form .molecular-inputs {
+  display: block;
+}
+.af-presets button {
+  flex: 1 1 44%;
+}
+.model-grid > section {
+  min-width: 0;
+}
+@media (min-width: 861px) {
+  .model-grid > section {
+    position: sticky;
+    top: 12px;
+    align-self: start;
+    max-height: 84dvh;
+    overflow: auto;
   }
 }

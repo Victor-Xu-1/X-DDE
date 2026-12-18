@@ -1,4 +1,6 @@
-import { anewfold, prediction, Problem } from "./anewfold.mjs";
+import { normalize } from "../../frontend/src/cloud/schema.mjs";
+import { importStructure, verifyFiles } from "./imports.mjs";
+import { anewfold, Problem } from "./anewfold.mjs";
 import { vault } from "./vault.mjs";
 import { structures } from "./archive.mjs";
 
@@ -11,11 +13,11 @@ const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 async function payload(request) {
   if (
     !request.headers.get("content-type")?.startsWith("application/json") ||
-    Number(request.headers.get("content-length")) > 64000
+    Number(request.headers.get("content-length")) > 1048576
   )
     throw new Problem(400, "Invalid input");
   const text = await request.text();
-  if (text.length > 64000) throw new Problem(413, "Input too large");
+  if (text.length > 1048576) throw new Problem(413, "Input too large");
   return JSON.parse(text);
 }
 async function route(request, env) {
@@ -67,6 +69,10 @@ async function route(request, env) {
     if (!key) throw new Problem(401, "Connect AnewFold first.");
     return api;
   }
+  if (method === "POST" && ["parse", "ligand"].includes(path))
+    return json(
+      await importStructure(request, authorized(), account, path === "ligand"),
+    );
   if (path === "quota" && method === "GET")
     return json(await authorized().quota());
   const save = (job, options = {}) =>
@@ -76,8 +82,13 @@ async function route(request, env) {
     });
   if (path === "jobs" && method === "POST") {
     authorized();
-    const input = await payload(request);
-    prediction(input);
+    let input;
+    try {
+      input = normalize(await payload(request));
+    } catch (e) {
+      throw new Problem(400, e.message);
+    }
+    await verifyFiles(account, input);
     const id = request.headers.get("idempotency-key");
     if (!uuid.test(id)) throw new Problem(400, "Missing submission ID");
     const job = {
@@ -85,7 +96,12 @@ async function route(request, env) {
       created: Date.now(),
       name: input.name,
       status: "Unconfirmed",
-      length: input.sequence.length,
+      length: input.sequences.reduce((sum, row) => {
+        const e = Object.values(row)[0];
+        return sum + (e.sequence?.length ?? 0) * e.count;
+      }, 0),
+      entities: input.sequences.length,
+      model: input.model_name,
     };
     if (!(await save(job, { onlyIf: { etagDoesNotMatch: "*" } })))
       return json(
