@@ -266,6 +266,7 @@
     margin-left: -40px;
     padding-block: 0;
   }
+  .studio-app .studio-topbar .backend-controls-trigger.is-compact,
   .studio-topbar .compact-search-trigger,
   .studio-topbar .top-popover > summary {
     width: 44px;
