@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+import { CloudOutlined } from "@ant-design/icons";
 import { useEffect, useRef, useState } from "react";
 import {
   FolderOutlined,
@@ -26,6 +28,7 @@ const otherIcons = {
   tasks: ProfileOutlined,
   tools: ExperimentOutlined,
 };
+const Models = lazy(() => import("../cloud/Models"));
 const managementIcons = {
   deployment: DeploymentUnitOutlined,
   settings: SettingOutlined,
@@ -59,6 +62,7 @@ function SidebarNavigation({
     container = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
     menu = useRef<HTMLDivElement>(null);
+  const [models, setModels] = useState(false);
   const isManagement = managementItems.some((item) => item.id === view);
   useEffect(() => {
     if (!open) return;
@@ -125,7 +129,25 @@ function SidebarNavigation({
             </button>
           );
         })}
+        {document.documentElement.dataset.xddeSite === "hosted" && (
+          <button
+            type="button"
+            onClick={() => setModels(true)}
+            title={zh ? "模型 API" : "Model APIs"}
+          >
+            <CloudOutlined />
+            <span>{zh ? "模型 API" : "Model APIs"}</span>
+            <small className="nav-short" aria-hidden="true">
+              API
+            </small>
+          </button>
+        )}
       </nav>
+      {models && (
+        <Suspense fallback={null}>
+          <Models language={language} close={() => setModels(false)} />
+        </Suspense>
+      )}
       <div
         className="sidebar-management"
         ref={container}

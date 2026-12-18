@@ -1,0 +1,110 @@
+.model-api {
+  width: min(1240px, 96vw);
+  max-width: 96vw;
+  height: 90dvh;
+  max-height: 94dvh;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 16px;
+  background: var(--panel, Canvas);
+  color: var(--text, CanvasText);
+  padding: 0 24px 24px;
+  box-shadow: 0 20px 70px #0003;
+  font-size: 14px;
+}
+.model-api::backdrop {
+  background: #07192988;
+}
+.model-api > header,
+.model-api h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.model-api > header {
+  border-bottom: 1px solid var(--line, #ddd);
+}
+.model-grid {
+  display: grid;
+  grid-template-columns: minmax(245px, 28%) minmax(0, 1fr);
+  gap: 28px;
+}
+.model-api :is(input, textarea, select, button:not(.viewer-panel *)) {
+  padding: 9px 12px;
+  border: 1px solid var(--line, #ccc);
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  max-width: 100%;
+}
+.model-api :is(input, textarea) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0 12px;
+}
+.model-api textarea {
+  font-family: monospace;
+  resize: vertical;
+  word-break: break-all;
+}
+.model-api :is(label, summary) {
+  display: block;
+  margin: 14px 0 8px;
+  font-weight: 600;
+}
+.model-api :is(summary, button) {
+  cursor: pointer;
+}
+.model-api button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.model-api .model-grid button.model-submit {
+  background: var(--accent, #096859);
+  color: var(--accent-contrast, white);
+  width: 100%;
+}
+.model-api :is(p, pre, h3) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+.model-api [role="alert"] {
+  color: var(--danger, #c44535);
+}
+.model-history {
+  max-height: 185px;
+  overflow: auto;
+  display: grid;
+  gap: 5px;
+}
+.model-history button {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.model-api .model-history button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.model-results > a {
+  display: inline-block;
+  margin: 0 14px 12px 0;
+}
+.model-results .viewer-panel {
+  min-height: 420px;
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .model-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .model-api {
+    padding: 0 14px 16px;
+  }
+}
