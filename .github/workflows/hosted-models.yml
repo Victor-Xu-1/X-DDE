@@ -22,3 +22,19 @@ jobs:
       - run: npm ci
       - run: node --test worker.test.mjs
       - run: npm run build
+  hosted-ui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix frontend && npm run build --prefix frontend
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: |
+          web=src/opendde_workbench/web
+          sed -i 's/<html lang=/<html data-xdde-site="hosted" lang=/' "$web/index.html"
+          python -m http.server 49218 --bind 127.0.0.1 --directory "$web" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python scripts/hosted-models/browser.py

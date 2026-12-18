@@ -23,6 +23,8 @@ export async function call<T>(
     },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (!res.headers.get("content-type")?.includes("application/json"))
+    throw new Error("Model service unavailable (HTTP " + res.status + ").");
   const value = await res.json();
   if (!res.ok) throw new Error(value.error || "HTTP " + res.status);
   return value;

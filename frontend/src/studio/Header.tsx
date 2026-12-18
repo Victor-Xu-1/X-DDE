@@ -59,7 +59,9 @@ export function Header({
         key={researchModule?.id ?? (module ? "utilities" : "all")}
         language={language}
         module={module}
-        currentCapability={toolForView(view) ?? undefined}
+        currentCapability={
+          compact && module ? undefined : (toolForView(view) ?? undefined)
+        }
         resultOperation={resultOperation}
         inlineSingle={!compact && !resultOperation}
         moduleHasRecognition={view === "utilities"}
