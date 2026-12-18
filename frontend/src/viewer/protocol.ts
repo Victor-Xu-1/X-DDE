@@ -99,6 +99,9 @@ export const validSource = (raw: string, origin: string) => {
   if (
     url.origin !== origin ||
     !(
+      /^\/api\/models\/anewfold\/[a-f0-9-]{36}\/structure$/.test(
+        url.pathname,
+      ) ||
       /^\/api\/assets\/[0-9a-f-]+$/.test(url.pathname) ||
       /^\/api\/jobs\/[0-9a-f-]+\/download$/.test(url.pathname) ||
       /^\/api\/datasets\/[0-9a-f-]+\/members\/structure$/.test(url.pathname) ||

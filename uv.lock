@@ -447,7 +447,7 @@ wheels = [
 
 [[package]]
 name = "x-dde"
-version = "0.9.95"
+version = "0.9.96"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
