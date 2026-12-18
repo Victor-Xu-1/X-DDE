@@ -3,6 +3,8 @@ export type Job = {
   id: string;
   name: string;
   length: number;
+  entities?: number;
+  model?: string;
   created: number;
   status: string;
   remote?: string;
